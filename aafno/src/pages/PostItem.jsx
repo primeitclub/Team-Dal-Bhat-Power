@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { itemService } from "../services/api";
+import { itemService } from "../services/items";
 import { CATEGORIES, WARDS } from "../lib/constants";
 
 export default function PostItem() {
@@ -19,6 +19,7 @@ export default function PostItem() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!user) return alert("Please log in to post an item.");
     if (!title || !category || !ward) return alert("Fill required fields");
 
     setSubmitting(true);
@@ -31,19 +32,19 @@ export default function PostItem() {
         photoURL = uploadResponse.data.url;
       }
 
-      const response = await itemService.create({
+      const itemId = await itemService.create({
         type,
         title,
         category,
         ward,
         description,
-        verificationDetail, // only visible to poster during verification
+        verificationDetail,
         photoURL,
-        postedBy: user.id,
-        posterName: user.fullName || user.email,
+        postedBy: user.uid,
+        posterName: user.displayName || user.email,
       });
 
-      navigate(`/items/${response.data.id}`);
+      navigate(`/item/${itemId}`);
     } catch (err) {
       alert("Error posting: " + err.message);
     } finally {
@@ -80,7 +81,9 @@ export default function PostItem() {
 
         {/* Title */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Title *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Title *
+          </label>
           <input
             type="text"
             value={title}
@@ -93,7 +96,9 @@ export default function PostItem() {
 
         {/* Category */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Category *
+          </label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -102,14 +107,18 @@ export default function PostItem() {
           >
             <option value="">Select category</option>
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
           </select>
         </div>
 
         {/* Ward */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Ward / Area *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Ward / Area *
+          </label>
           <select
             value={ward}
             onChange={(e) => setWard(e.target.value)}
@@ -118,14 +127,18 @@ export default function PostItem() {
           >
             <option value="">Select ward</option>
             {WARDS.map((w) => (
-              <option key={w} value={w}>{w}</option>
+              <option key={w} value={w}>
+                {w}
+              </option>
             ))}
           </select>
         </div>
 
         {/* Description */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Description
+          </label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -138,7 +151,8 @@ export default function PostItem() {
         {/* Verification detail */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Verification Detail <span className="text-gray-400">(only you can see this)</span>
+            Verification Detail{" "}
+            <span className="text-gray-400">(only you can see this)</span>
           </label>
           <input
             type="text"
@@ -148,13 +162,16 @@ export default function PostItem() {
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
           />
           <p className="text-xs text-gray-400 mt-1">
-            A detail only the real owner/finder would know. Used to verify claims.
+            A detail only the real owner/finder would know. Used to verify
+            claims.
           </p>
         </div>
 
         {/* Photo */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Photo</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Photo
+          </label>
           <input
             type="file"
             accept="image/*"

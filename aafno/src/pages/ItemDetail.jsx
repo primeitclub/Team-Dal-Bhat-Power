@@ -1,34 +1,36 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
-import { itemService } from "../services/api";
+import { useParams, Link } from "react-router-dom";
+import { itemService } from "../services/items";
 import { useAuth } from "../context/AuthContext";
-import StatusBadge from "../components/StatusBadge";
-import Spinner from "../components/Spinner";
+import { StatusBadge } from "../component/StatusBadge";
+import Spinner from "../component/Spinner";
 
 export default function ItemDetail() {
   const { id } = useParams();
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    itemService.getById(id).then((response) => {
-      setItem(response.data);
-      setLoading(false);
-    }).catch(() => {
-      setLoading(false);
-    });
+    itemService
+      .getById(id)
+      .then((data) => {
+        setItem(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
   }, [id]);
 
   if (loading) return <Spinner />;
-  if (!item) return <div className="text-center py-16 text-gray-400">Item not found</div>;
+  if (!item)
+    return (
+      <div className="text-center py-16 text-gray-400">Item not found</div>
+    );
 
-  const isOwner = user && item.postedBy === user.id;
-  const canClaim =
-    user &&
-    item.postedBy !== user.id &&
-    item.status === "open";
+  const isOwner = user && item.postedBy === user.uid;
+  const canClaim = user && item.postedBy !== user.uid && item.status === "open";
 
   return (
     <div className="max-w-2xl mx-auto p-4">
@@ -66,7 +68,7 @@ export default function ItemDetail() {
       <div className="flex flex-col gap-3">
         {canClaim && (
           <Link
-            to={`/items/${id}/claim`}
+            to={`/item/${id}/claim`}
             className="block text-center bg-teal-600 text-white py-3 rounded-lg font-medium hover:bg-teal-700 transition"
           >
             ✋ Claim This Item
@@ -75,16 +77,17 @@ export default function ItemDetail() {
 
         {isOwner && item.status === "open" && (
           <Link
-            to={`/items/${id}/verify`}
+            to={`/item/${id}/verify`}
             className="block text-center bg-amber-500 text-white py-3 rounded-lg font-medium hover:bg-amber-600 transition"
           >
             📋 Review Claims
           </Link>
         )}
 
-        {(item.status === "waiting_for_claim" || item.status === "waiting_for_claimant") && (
+        {(item.status === "waiting_for_claim" ||
+          item.status === "waiting_for_claimant") && (
           <Link
-            to={`/items/${id}/handoff`}
+            to={`/item/${id}/handoff`}
             className="block text-center bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 transition"
           >
             🤝 Go to Handoff
