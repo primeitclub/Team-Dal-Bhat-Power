@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { signup } from "../services/auth";
 
+
 export default function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
