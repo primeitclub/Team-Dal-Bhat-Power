@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { itemService } from "../services/items";
 import { getClaimsForItem } from "../services/claims";
 import Button from "../component/Button";
@@ -9,6 +10,7 @@ export default function VerifiedMatch() {
   const [item, setItem] = useState(null);
   const [claim, setClaim] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
 
   useEffect(() => {
     let cancelled = false;
@@ -42,17 +44,23 @@ export default function VerifiedMatch() {
     );
   }
 
+  const isParticipant = user && (user.uid === item.postedBy || user.uid === claim.claimantId);
+  if (!isParticipant) {
+    return <div className="p-4 text-center text-ink-400">This verified match is private to its participants.</div>;
+  }
+  const posterIsLoser = item.type === "lost";
+
   // item poster vs claimant — contacts revealed only now, post-verification.
   const parties = [
     {
-      title: "The one who lost this",
+      title: posterIsLoser ? "The one who lost this" : "The one who found this",
       name: item.posterName ?? "Item owner",
       phone: item.contact || "—",
       badge: "Lost",
       badgeClass: "bg-lost-50 text-lost-700",
     },
     {
-      title: "The one who found this",
+      title: posterIsLoser ? "The one who found this" : "The one who lost this",
       name: claim.name ?? "Claimer",
       phone: claim.contact || "—",
       badge: "Finder",

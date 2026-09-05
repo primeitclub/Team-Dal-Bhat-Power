@@ -8,6 +8,7 @@ import {
   where,
   orderBy,
   updateDoc,
+  runTransaction,
   serverTimestamp,
 } from "firebase/firestore";
 import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
@@ -68,7 +69,11 @@ export async function getItems({ category, ward, status } = {}) {
   const filters = [];
   if (category) filters.push(where("category", "==", category));
   if (ward) filters.push(where("ward", "==", ward));
-  if (status) filters.push(where("status", "==", status));
+  if (status === "active") {
+    filters.push(where("status", "in", ["open", "waiting_for_claim", "waiting_for_claimant"]));
+  } else if (status) {
+    filters.push(where("status", "==", status));
+  }
   if (filters.length) q = query(q, ...filters, orderBy("createdAt", "desc"));
   else q = query(q, orderBy("createdAt", "desc"));
   const snap = await getDocs(q);
@@ -90,8 +95,28 @@ export async function updateItemStatus(itemId, status) {
 }
 
 export async function confirmHandoff(itemId, side) {
-  const field = side === "lost" ? "lostConfirmed" : "foundConfirmed";
-  await updateDoc(doc(db, "items", itemId), { [field]: true });
+  const itemRef = doc(db, "items", itemId);
+  let updatedItem;
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(itemRef);
+    if (!snapshot.exists()) throw new Error("This listing no longer exists.");
+    const current = snapshot.data();
+    const field = side === "lost" ? "lostConfirmed" : "foundConfirmed";
+    const next = { ...current, [field]: true };
+    const bothConfirmed = Boolean(next.lostConfirmed && next.foundConfirmed);
+    transaction.update(itemRef, {
+      [field]: true,
+      ...(bothConfirmed
+        ? {
+            status: "completed",
+            completedAt: serverTimestamp(),
+            expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+          }
+        : {}),
+    });
+    updatedItem = { id: snapshot.id, ...next, ...(bothConfirmed ? { status: "completed" } : {}) };
+  });
+  return updatedItem;
 }
 
 export async function markCompleted(itemId) {
