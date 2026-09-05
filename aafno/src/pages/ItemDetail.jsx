@@ -100,9 +100,9 @@ export default function ItemDetail() {
       )}
 
       {/* Document identity — searchable fields surfaced on the detail */}
-      {item.documentName && (
+      {(item.documentId || item.documentName) && (
         <div className="mt-3 rounded-xl border border-brand-100 bg-brand-50 px-3.5 py-2.5 text-sm text-brand-800">
-          📄 {item.documentName}
+          📄 {item.documentId || item.documentName}
           {item.issuedDate && <span className="text-brand-600"> · issued {item.issuedDate}</span>}
         </div>
       )}

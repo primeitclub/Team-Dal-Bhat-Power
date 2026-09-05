@@ -1,10 +1,8 @@
 const VARIANTS = {
-  primary:
-    "bg-brand-700 text-white shadow-[0_6px_15px_rgba(98,70,234,0.22)] hover:bg-brand-800",
+  primary: "bg-brand-700 text-white shadow-[0_6px_15px_rgba(98,70,234,0.22)] hover:bg-brand-800",
   outline: "bg-white text-brand-700 border border-ink-300 hover:bg-brand-50",
   ghost: "bg-white text-ink-700 border border-ink-300 hover:bg-ink-50",
-  success:
-    "bg-success-600 text-white shadow-[0_6px_15px_rgba(22,163,74,0.22)] hover:bg-success-700",
+  success: "bg-success-600 text-white shadow-[0_6px_15px_rgba(22,163,74,0.22)] hover:bg-success-700",
 };
 
 const SIZES = {

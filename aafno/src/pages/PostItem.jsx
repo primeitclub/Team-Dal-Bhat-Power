@@ -13,7 +13,7 @@ export default function PostItem() {
   const [category, setCategory] = useState("");
   const [ward, setWard] = useState("");
   const [description, setDescription] = useState("");
-  const [documentName, setDocumentName] = useState("");
+  const [documentId, setDocumentId] = useState("");
   const [issuedDate, setIssuedDate] = useState("");
   const [verificationQuestion, setVerificationQuestion] = useState("");
   const [verificationAnswer, setVerificationAnswer] = useState("");
@@ -27,10 +27,10 @@ export default function PostItem() {
     e.preventDefault();
     if (!user) return alert("Please log in to post an item.");
     if (!title || !category || !ward) return alert("Fill required fields");
-    if (!verificationQuestion || !verificationAnswer)
+    if (!isDoc && (!verificationQuestion || !verificationAnswer))
       return alert("Add a verification question and its answer.");
-    if (isDoc && (!documentName || !issuedDate))
-      return alert("Document name and issue date are required for document listings.");
+    if (isDoc && (!documentId.trim() || !issuedDate))
+      return alert("Document ID and issue date are required for document listings.");
     if (!contact) return alert("Add a contact number so the matched party can reach you.");
 
     setSubmitting(true);
@@ -49,10 +49,14 @@ export default function PostItem() {
         category,
         ward,
         description,
-        documentName: isDoc ? documentName.trim() : "",
-        issuedDate: isDoc ? issuedDate : "",
-        verificationQuestion,
-        verificationAnswer: verificationAnswer.trim(),
+        documentId: isDoc ? documentId.trim() : "",
+        issuedDate: isDoc
+          ? `${issuedDate.slice(8, 10)}/${issuedDate.slice(5, 7)}/${issuedDate.slice(0, 4)}`
+          : "",
+        verificationQuestion: isDoc
+          ? `What is the ID number on this ${category.toLowerCase()}?`
+          : verificationQuestion.trim(),
+        verificationAnswer: isDoc ? documentId.trim() : verificationAnswer.trim(),
         contact: contact.trim(),
         photoURL,
         postedBy: user.uid,
@@ -118,7 +122,11 @@ export default function PostItem() {
           <label className="mb-1 block text-xs font-bold text-ink-700">Category *</label>
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => {
+              const nextCategory = e.target.value;
+              setCategory(nextCategory);
+              if (!isDocumentCategory(nextCategory)) setIssuedDate("");
+            }}
             className={fieldClass}
             required
           >
@@ -161,66 +169,78 @@ export default function PostItem() {
         {isDoc && (
           <>
             <div>
-              <label className="mb-1 block text-xs font-bold text-ink-700">Document name *</label>
-              <input
-                type="text"
-                value={documentName}
-                onChange={(e) => setDocumentName(e.target.value)}
-                placeholder="e.g. Citizenship Number 1122-3344-5566"
-                className={fieldClass}
-              />
-            </div>
-            <div>
               <label className="mb-1 block text-xs font-bold text-ink-700">Issue date *</label>
               <input
                 type="date"
                 value={issuedDate}
                 onChange={(e) => setIssuedDate(e.target.value)}
                 className={fieldClass}
+                required
               />
             </div>
           </>
         )}
 
         {/* Verification question — shown to claimers, answer kept private */}
-        <div>
-          <label className="mb-1 block text-xs font-bold text-ink-700">
-            Verification question *{" "}
-            <span className="font-semibold text-ink-400">(shown to claimers)</span>
-          </label>
-          <input
-            type="text"
-            value={verificationQuestion}
-            onChange={(e) => setVerificationQuestion(e.target.value)}
-            placeholder={
-              isDoc
-                ? "e.g. Full name as printed on the certificate"
-                : "e.g. What's inside the side pocket?"
-            }
-            className={fieldClass}
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-bold text-ink-700">
-            Expected answer{" "}
-            <span className="font-semibold text-ink-400">(private — only you can see this)</span>
-          </label>
-          <input
-            type="text"
-            value={verificationAnswer}
-            onChange={(e) => setVerificationAnswer(e.target.value)}
-            placeholder="e.g. Green steel water bottle and a bus pass"
-            className={fieldClass}
-          />
-          <div className="mt-2 flex gap-2 rounded-xl bg-brand-50 px-3 py-2.5 text-xs text-brand-700">
-            <svg className="h-4 w-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3l7 3v6c0 4.2-3 7.4-7 9-4-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-            <span>
-              The claimer earns the Verified Match — and contact sharing — only by matching
-              this answer. Never shared publicly.
-            </span>
-          </div>
-        </div>
-
+        {isDoc ? (
+          <>
+            <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-brand-700">Document verification question *</p>
+              <p className="mt-1 text-sm text-ink-700">
+                What is the ID number on this {category.toLowerCase()}?
+              </p>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ink-700">Document ID *</label>
+              <input
+                type="text"
+                value={documentId}
+                onChange={(e) => setDocumentId(e.target.value)}
+                placeholder="Enter the ID printed on the document"
+                className={fieldClass}
+                required
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ink-700">
+                Verification question *{" "}
+                <span className="font-semibold text-ink-400">(shown to claimers)</span>
+              </label>
+              <input
+                type="text"
+                value={verificationQuestion}
+                onChange={(e) => setVerificationQuestion(e.target.value)}
+                placeholder="e.g. What's inside the side pocket?"
+                className={fieldClass}
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ink-700">
+                Expected answer{" "}
+                <span className="font-semibold text-ink-400">(private — only you can see this)</span>
+              </label>
+              <input
+                type="text"
+                value={verificationAnswer}
+                onChange={(e) => setVerificationAnswer(e.target.value)}
+                placeholder="e.g. Green steel water bottle and a bus pass"
+                className={fieldClass}
+                required
+              />
+              <div className="mt-2 flex gap-2 rounded-xl bg-brand-50 px-3 py-2.5 text-xs text-brand-700">
+                <svg className="h-4 w-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3l7 3v6c0 4.2-3 7.4-7 9-4-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                <span>
+                  The claimer earns the Verified Match — and contact sharing — only by matching
+                  this answer. Never shared publicly.
+                </span>
+              </div>
+            </div>
+          </>
+        )}
         {/* Contact — revealed to the matched party after verification */}
         <div>
           <label className="mb-1 block text-xs font-bold text-ink-700">Contact number *</label>

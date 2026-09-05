@@ -10,7 +10,7 @@ import {
   updateDoc,
   serverTimestamp,
 } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { db, storage } from "../lib/firebase";
 
 export async function postItem(data) {
@@ -35,9 +35,26 @@ export async function uploadPhoto(fileOrFormData) {
 
   const fileName = `${Date.now()}-${rawFile.name?.replace(/\s+/g, "_") ?? "photo"}`;
   const storageRef = ref(storage, `items/${fileName}`);
-  await uploadBytes(storageRef, rawFile);
-  const url = await getDownloadURL(storageRef);
 
+  console.log("[uploadPhoto] starting", rawFile.name, rawFile.type, (rawFile.size / 1024).toFixed(0) + "KB");
+
+  const task = uploadBytesResumable(storageRef, rawFile, {
+    contentType: rawFile.type || "image/jpeg",
+  });
+
+  const snap = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Upload timed out after 30s — check Network tab: is firebasestorage.googleapis.com pending/blocked?")), 30_000);
+    task.on(
+      "state_changed",
+      (s) => console.log(`[uploadPhoto] ${((s.bytesTransferred / s.totalBytes) * 100).toFixed(0)}%`),
+      (err) => { clearTimeout(timer); console.error("[uploadPhoto] error", err.code, err.message); reject(err); },
+      () => { clearTimeout(timer); resolve(task.snapshot); },
+    );
+  });
+
+  console.log("[uploadPhoto] uploaded, fetching download URL");
+  const url = await getDownloadURL(snap.ref);
+  console.log("[uploadPhoto] url", url);
   return { data: { url } };
 }
 

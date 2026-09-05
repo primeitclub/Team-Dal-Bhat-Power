@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { itemService } from "../services/items";
 import { createClaim } from "../services/claims";
 import { verifyAnswers } from "../utils/verify";
+import { isDocumentCategory } from "../lib/constants";
 import Button from "../component/Button";
 
 export default function ClaimItem() {
@@ -12,34 +13,49 @@ export default function ClaimItem() {
   const navigate = useNavigate();
   const [item, setItem] = useState(null);
   const [form, setForm] = useState({
-    name: "",
     contact: "",
-    documentName: "",
-    issuedDate: "",
     answer: "",
   });
   const [error, setError] = useState("");
   const [wrong, setWrong] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [loading, setLoading] = useState(true);
 
+  // Load item on mount
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
+    let cancelled = false;
     itemService.getById(id).then((data) => {
-      setItem(data);
-      setLoading(false);
+      if (!cancelled) {
+        setItem(data);
+        setLoading(false);
+      }
+    }).catch((err) => {
+      if (!cancelled) {
+        setError(err.message || "Could not load this listing.");
+        setLoading(false);
+      }
     });
+    return () => { cancelled = true; };
   }, [id]);
 
-  const isDoc = item && (item.documentName != null || item.issuedDate != null);
+  const isDoc = item && (
+    isDocumentCategory(item.category) ||
+    item.documentId != null ||
+    item.documentName != null
+  );
 
-  const canSubmit = form.name.trim() && form.contact.trim() &&
-    (isDoc
-      ? form.documentName.trim() && form.issuedDate.trim()
-      : form.answer.trim());
+  // Determine the verification question to display
+  const verificationQuestionDisplay = item
+    ? item.verificationQuestion ||
+      (isDoc ? `What is the ID number on this ${item.category.toLowerCase()}?` : "Describe a detail only the real owner would know.")
+    : "";
+
+  const canSubmit = form.contact.trim() && form.answer.trim();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setWrong(false); // Reset wrong state on each attempt
     if (!canSubmit) return;
     setSubmitting(true);
     try {
@@ -53,11 +69,9 @@ export default function ClaimItem() {
       const claimId = await createClaim({
         itemId: id,
         claimantId: user.uid,
-        name: form.name.trim(),
+        name: user.displayName || user.email || "Verified user",
         contact: form.contact.trim(),
-        detail: isDoc
-          ? `${form.documentName.trim()} · ${form.issuedDate}`
-          : form.answer.trim(),
+        detail: form.answer.trim(),
         status: "verified",
       });
 
@@ -76,7 +90,7 @@ export default function ClaimItem() {
   };
 
   if (loading || !item) {
-    return <div className="flex h-[60vh] items-center justify-center text-ink-400">Loading…</div>;
+    return <div className="flex h-[60vh] items-center justify-center">Loading…</div>;
   }
 
   const actionLabel = item.type === "lost" ? "I found this" : "Claim this item";
@@ -87,84 +101,33 @@ export default function ClaimItem() {
         <h1 className="text-2xl font-bold text-ink-900">Verify your claim</h1>
         <p className="mt-1 text-sm text-ink-500">
           Answer the question{" "}
-          {isDoc
-            ? "against the document listed"
-            : "about this item"}{" "}
+          {verificationQuestionDisplay}
           to prove it's the right match. Contacts are shared only after you verify.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Verification question — unified for all item types */}
+        <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
+            Verification question
+          </p>
+          <p className="mt-1 text-sm text-ink-700">{verificationQuestionDisplay}</p>
+        </div>
         <div>
-          <label className="block text-sm font-bold text-ink-700 mb-1">Your name *</label>
-          <input
-            type="text"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600"
-            placeholder="e.g. Sumit Shrestha"
+          <label className="block text-sm font-bold text-ink-700 mb-1">
+            Your answer *
+          </label>
+          <textarea
+            rows={3}
+            value={form.answer}
+            onChange={(e) => setForm({ ...form, answer: e.target.value })}
+            className="w-full rounded-2xl border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600"
+            placeholder={isDoc
+              ? "Enter the ID number from the document"
+              : "A detail only the real owner would know…"}
           />
         </div>
-
-        {/* Document verification — the document name & issue date questions */}
-        {isDoc && (
-          <>
-            <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
-                Document verification
-              </p>
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-ink-700 mb-1">
-                Document name *
-              </label>
-              <input
-                type="text"
-                value={form.documentName}
-                onChange={(e) => setForm({ ...form, documentName: e.target.value })}
-                className="w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600"
-                placeholder="Exact name / number on the document"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-ink-700 mb-1">
-                Issue date *
-              </label>
-              <input
-                type="date"
-                value={form.issuedDate}
-                onChange={(e) => setForm({ ...form, issuedDate: e.target.value })}
-                className="w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600"
-              />
-            </div>
-          </>
-        )}
-
-        {/* Non-document verification — the posted private question */}
-        {!isDoc && (
-          <>
-            <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
-                Verification question
-              </p>
-              <p className="mt-1 text-sm text-ink-700">
-                {item.verificationQuestion || "Describe a detail only the real owner would know."}
-              </p>
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-ink-700 mb-1">
-                Your answer *
-              </label>
-              <textarea
-                rows={3}
-                value={form.answer}
-                onChange={(e) => setForm({ ...form, answer: e.target.value })}
-                className="w-full rounded-2xl border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600"
-                placeholder="A detail only the real owner would know…"
-              />
-            </div>
-          </>
-        )}
 
         <div>
           <label className="block text-sm font-bold text-ink-700 mb-1">Contact number *</label>

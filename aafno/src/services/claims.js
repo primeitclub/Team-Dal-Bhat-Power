@@ -2,6 +2,7 @@ import {
   collection,
   addDoc,
   doc,
+  getDoc,
   getDocs,
   query,
   where,
@@ -37,6 +38,11 @@ export async function getMyClaims(claimantId) {
   );
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function getClaim(claimId) {
+  const snap = await getDoc(doc(db, "claims", claimId));
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
 export async function verifyClaim(claimId) {
