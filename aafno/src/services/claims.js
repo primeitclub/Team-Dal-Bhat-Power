@@ -1,0 +1,45 @@
+import {
+  collection,
+  addDoc,
+  doc,
+  getDocs,
+  query,
+  where,
+  updateDoc,
+  serverTimestamp,
+} from "firebase/firestore";
+import { db } from "../lib/firebase";
+
+export async function createClaim({ itemId, claimantId, detail }) {
+  const ref = await addDoc(collection(db, "claims"), {
+    itemId,
+    claimantId,
+    detail,
+    status: "pending",
+    createdAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function getClaimsForItem(itemId) {
+  const q = query(collection(db, "claims"), where("itemId", "==", itemId));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function getMyClaims(claimantId) {
+  const q = query(
+    collection(db, "claims"),
+    where("claimantId", "==", claimantId),
+  );
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function verifyClaim(claimId) {
+  await updateDoc(doc(db, "claims", claimId), { status: "verified" });
+}
+
+export async function rejectClaim(claimId) {
+  await updateDoc(doc(db, "claims", claimId), { status: "rejected" });
+}
