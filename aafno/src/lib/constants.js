@@ -20,10 +20,10 @@ export const DOCUMENT_CATEGORIES = new Set([
 export const isDocumentCategory = (c) => DOCUMENT_CATEGORIES.has(c);
 
 export const WARDS = [
-  "Kathmandu Metro 1-32",
-  "Lalitpur Metro 1-29",
-  "Bharatpur Metro 1-36",
-  "Pokharapur Metro 1-33",
+  "Kathmandu",
+  "Lalitpur",
+  "Bhaktapur",
+  "Pokhara ",
   "Other",
 ];
 
