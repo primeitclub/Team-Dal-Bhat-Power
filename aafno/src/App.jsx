@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Navbar from "./component/Navbar";
 import Footer from "./component/Footer";
+import TabBar from "./component/TabBar";
 import Spinner from "./component/Spinner";
 import ProtectedRoute from "./component/ProtectedRoute";
 import Home from "./pages/Home";
@@ -10,7 +11,7 @@ import Signup from "./pages/Signup";
 import PostItem from "./pages/PostItem";
 import ItemDetail from "./pages/ItemDetail";
 import ClaimItem from "./pages/ClaimItem";
-import VerifyClaim from "./pages/VerifyClaim";
+import VerifiedMatch from "./pages/VerifiedMatch";
 import Handoff from "./pages/Handoff";
 import Completed from "./pages/Completed";
 import Rewards from "./pages/Rewards";
@@ -25,11 +26,12 @@ export default function App() {
   if (loading) return <Spinner />;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-ink-50">
       <Navbar />
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/search" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route
@@ -50,10 +52,10 @@ export default function App() {
             }
           />
           <Route
-            path="/item/:id/verify"
+            path="/item/:id/verified"
             element={
               <ProtectedRoute>
-                <VerifyClaim />
+                <VerifiedMatch />
               </ProtectedRoute>
             }
           />
@@ -94,6 +96,7 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
         </Routes>
       </main>
+      <TabBar className="sm:hidden" />
       <Footer />
     </div>
   );

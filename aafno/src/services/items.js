@@ -89,4 +89,9 @@ export const itemService = {
   create: postItem,
   getById: getItem,
   uploadPhoto,
+  getItems,
+  getMyItems,
+  updateStatus: updateItemStatus,
+  confirmHandoff,
+  markCompleted,
 };
