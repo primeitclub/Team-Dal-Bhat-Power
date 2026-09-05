@@ -3,7 +3,11 @@ import { StatusBadge, TypeBadge } from "./StatusBadge";
 
 // Category → gradient + icon, mirroring the g-bag / g-id / g-phone thumbnails in the design.
 const CATEGORY_STYLE = {
-  Documents: { gradient: "from-slate-700 to-slate-900", sensitive: true, icon: "📄" },
+  Documents: {
+    gradient: "from-slate-700 to-slate-900",
+    sensitive: true,
+    icon: "📄",
+  },
   Electronics: { gradient: "from-blue-600 to-blue-900", icon: "📱" },
   "Bags & Wallets": { gradient: "from-teal-500 to-teal-800", icon: "🎒" },
   Keys: { gradient: "from-amber-600 to-amber-900", icon: "🔑" },
@@ -30,9 +34,15 @@ export default function ItemCard({ item }) {
       to={`/item/${item.id}`}
       className="flex gap-3 rounded-xl border border-ink-200 bg-white p-3 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-md)] transition"
     >
-      <div className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br ${style.gradient} flex items-center justify-center text-2xl`}>
+      <div
+        className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br ${style.gradient} flex items-center justify-center text-2xl`}
+      >
         {item.photoURL ? (
-          <img src={item.photoURL} alt={item.title} className="h-full w-full object-cover" />
+          <img
+            src={item.photoURL}
+            alt={item.title}
+            className="h-full w-full object-cover"
+          />
         ) : (
           <span>{style.icon}</span>
         )}
@@ -48,7 +58,9 @@ export default function ItemCard({ item }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <span className="truncate text-[14.5px] font-bold text-ink-900">{item.title}</span>
+          <span className="truncate text-[14.5px] font-bold text-ink-900">
+            {item.title}
+          </span>
           <StatusBadge status={item.status} small />
         </div>
         <div className="mt-0.5 flex items-center gap-1 text-xs text-ink-500">
@@ -57,7 +69,12 @@ export default function ItemCard({ item }) {
         </div>
         <div className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-500">
           <TypeBadge type={item.type} small />
-          <span>· {item.status === "completed" ? "reunited 🎉" : timeAgo(item.createdAt)}</span>
+          <span>
+            ·{" "}
+            {item.status === "completed"
+              ? "reunited 🎉"
+              : timeAgo(item.createdAt)}
+          </span>
         </div>
       </div>
     </Link>

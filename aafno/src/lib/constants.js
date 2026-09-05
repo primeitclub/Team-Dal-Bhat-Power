@@ -1,6 +1,9 @@
 export const CATEGORIES = [
   "Electronics",
   "Documents",
+  "Academic Certificates",
+  "Government Documents",
+  "Other Official Documents",
   "Clothing",
   "Bags & Wallets",
   "Keys",
@@ -8,6 +11,15 @@ export const CATEGORIES = [
   "Pets",
   "Other",
 ];
+
+export const DOCUMENT_CATEGORIES = new Set([
+  "Documents",
+  "Academic Certificates",
+  "Government Documents",
+  "Other Official Documents",
+]);
+
+export const isDocumentCategory = (c) => DOCUMENT_CATEGORIES.has(c);
 
 export const WARDS = [
   "Kathmandu Metro 1-32",

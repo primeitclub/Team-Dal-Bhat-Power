@@ -10,12 +10,15 @@ import {
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
 
-export async function createClaim({ itemId, claimantId, detail }) {
+export async function createClaim({ itemId, claimantId, name, contact, detail, status = "pending" }) {
   const ref = await addDoc(collection(db, "claims"), {
     itemId,
     claimantId,
+    name,
+    contact,
     detail,
-    status: "pending",
+    status,
+    verifiedAt: status === "verified" ? serverTimestamp() : null,
     createdAt: serverTimestamp(),
   });
   return ref.id;
