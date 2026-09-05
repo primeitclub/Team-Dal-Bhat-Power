@@ -1,111 +1,58 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/*
+  Aafno design tokens â€” sourced from the "Aafno reference design" mockups.
+  These override the earlier teal (#028090) palette from the original
+  design-system doc. Purple is now primary; green/amber/rose remain as
+  status accents (success / waiting / lost).
+*/
+@theme {
+  --font-sans:
+    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --color-brand-900: #3f2aa8;
+  --color-brand-800: #4f35c9;
+  --color-brand-700: #6246ea; /* primary */
+  --color-brand-600: #7357f0;
+  --color-brand-500: #8b73f5;
+  --color-brand-100: #ddd6fe;
+  --color-brand-50: #f4f1ff;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
+  --color-ink-900: #111827;
+  --color-ink-800: #202735;
+  --color-ink-700: #384152;
+  --color-ink-600: #556074;
+  --color-ink-500: #697386;
+  --color-ink-400: #98a1b2;
+  --color-ink-300: #d8dce7;
+  --color-ink-200: #e7e9f0;
+  --color-ink-100: #f3f5fa;
+  --color-ink-50: #f8faff;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+  --color-success-700: #15803d;
+  --color-success-600: #16a34a;
+  --color-success-50: #f0fdf4;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+  --color-waiting-700: #b45309;
+  --color-waiting-600: #d97706;
+  --color-waiting-50: #fffbeb;
+
+  --color-lost-700: #be123c;
+  --color-lost-600: #e11d48;
+  --color-lost-50: #fff1f2;
+
+  --shadow-soft: 0 3px 12px rgba(30, 41, 59, 0.045);
+  --shadow-md: 0 8px 24px rgba(30, 41, 59, 0.09);
+  --shadow-lg: 0 18px 45px rgba(30, 41, 59, 0.14);
 }
 
 body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  background:
+    radial-gradient(
+      900px 420px at 50% -8%,
+      rgba(222, 218, 255, 0.55) 0%,
+      rgba(222, 218, 255, 0) 62%
+    ),
+    #f8faff;
 }
