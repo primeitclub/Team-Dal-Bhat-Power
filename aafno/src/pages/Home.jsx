@@ -17,7 +17,7 @@ export default function Home() {
   async function fetchItems() {
     setLoading(true);
     const data = await getItems();
-    setItems(data);
+    setItems(data.filter((item) => item.status !== "completed"));
     setLoading(false);
   }
 

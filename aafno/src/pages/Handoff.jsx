@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { itemService } from "../services/items";
-import { getClaimsForItem, getClaim } from "../services/claims";
+import { getClaimsForItem } from "../services/claims";
 import Button from "../component/Button";
 
 export default function Handoff() {
@@ -14,18 +14,20 @@ export default function Handoff() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const fetchData = async () => {
-    const [itemData, claimsData] = await Promise.all([
-      itemService.getById(id),
-      getClaimsForItem(id),
-    ]);
-    setItem(itemData);
-    setClaims(claimsData);
-    setLoading(false);
-  };
-
   useEffect(() => {
-    fetchData();
+    let cancelled = false;
+    Promise.all([itemService.getById(id), getClaimsForItem(id)])
+      .then(([itemData, claimsData]) => {
+        if (!cancelled) {
+          setItem(itemData);
+          setClaims(claimsData);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, [id]);
 
   // Find the verified claim
@@ -38,11 +40,19 @@ export default function Handoff() {
     ? item.type === "lost"
       ? item.postedBy === user.uid
       : matchedClaim.claimantId === user.uid
+    : null;
+  const isFinder = user && matchedClaim
+    ? item.type === "lost"
+      ? matchedClaim.claimantId === user.uid
+      : item.postedBy === user.uid
     : false;
+  const isParticipant = isLoser === true || isFinder === true;
 
-  const alreadyConfirmed = isLoser ? item.lostConfirmed : item.foundConfirmed;
-  const otherConfirmed = isLoser ? item.foundConfirmed : item.lostConfirmed;
-  const confirmedCount = (item.lostConfirmed ? 1 : 0) + (item.foundConfirmed ? 1 : 0);
+  const alreadyConfirmed = item && (isLoser === true ? item.lostConfirmed : item.foundConfirmed);
+  const otherConfirmed = item && (isLoser === true ? item.foundConfirmed : item.lostConfirmed);
+  const confirmedCount = item
+    ? (item.lostConfirmed ? 1 : 0) + (item.foundConfirmed ? 1 : 0)
+    : 0;
 
   // Role-specific action labels per design
   const actionLabel = isLoser ? "I received my item" : "I gave the item back";
@@ -53,16 +63,9 @@ export default function Handoff() {
     setSaving(true);
     try {
       const side = isLoser ? "lost" : "found";
-      await itemService.confirmHandoff(id, side);
-
-      // Re-fetch to check if both confirmed
-      const updatedItem = await itemService.getById(id);
-      if (updatedItem.lostConfirmed && updatedItem.foundConfirmed) {
-        await itemService.markCompleted(id);
-      }
-
-      // Navigate to completed page
-      navigate("/completed");
+      const updatedItem = await itemService.confirmHandoff(id, side);
+      setItem(updatedItem);
+      if (updatedItem.status === "completed") navigate("/completed");
     } catch (err) {
       alert(err.message || "Could not confirm handoff.");
     } finally {
@@ -74,7 +77,7 @@ export default function Handoff() {
     return <div className="flex h-[60vh] items-center justify-center">Loading…</div>;
   }
 
-  if (!item || !matchedClaim) {
+  if (!item || !matchedClaim || !isParticipant) {
     return <div className="p-4 text-center text-ink-400">No verified match found</div>;
   }
 
@@ -86,7 +89,7 @@ export default function Handoff() {
       isMe: isLoser,
     },
     {
-      title: isLoser ? "The one who found this" : "You — found this",
+      title: isFinder ? "You — found this" : "The one who found this",
       confirmed: item.foundConfirmed,
       isMe: !isLoser,
     },
