@@ -1,99 +1,99 @@
-# Aafno — Lost & Found, Reunited.
+# Aafno — Lost & Found, Reunited
 
-> Aafno is a verified, hyperlocal lost-and-found platform designed to help people report, discover, claim, and safely reunite with lost belongings.
+**Aafno** is a lost and found platform that we built during our hackathon to make it easier for people to report lost items, find items that others have found, and connect them with the right owner.
 
-## 🚀 About the Project
+We started this project after discussing problems we had seen in real life around lost belongings. From the beginning, our main goal was to keep the process simple and make the experience feel trustworthy.
 
-**Aafno** is a lost-and-found platform created during our hackathon to make the process of recovering lost belongings simpler, faster, and more trustworthy.
+---
 
-The idea was developed through team discussions and personal experiences. We focused on creating a user-friendly experience where people can easily post lost or found items, search for relevant items, submit claims, and complete the handover process while keeping user privacy and verification in mind.
+## 💡 What is Aafno?
 
-Our design follows a **mobile-first approach** while maintaining a responsive experience for different screen sizes.
+Losing something can be frustrating, especially when you don't know where to report it or how to reach the person who might have found it.
 
-## 🎯 Problem We Are Solving
+Aafno tries to solve this by bringing the lost and found process into one place.
 
-Losing personal belongings can be frustrating, while finding someone else's belongings often leaves people unsure about how to return them.
+With Aafno, users can:
 
-Existing approaches such as social media posts, word of mouth, or community groups can make it difficult to:
+* Report something they lost
+* Report something they found
+* Browse lost and found posts
+* Search for specific items
+* View details about an item
+* Submit a claim
+* Go through a verification process
+* Track their posts and claims
 
-* Find the right lost/found item
-* Verify ownership
-* Communicate safely
-* Track the status of a claim
-* Connect people within the same locality
+The idea is simple:
 
-### 💡 Our Solution
+**Lost → Report → Find → Verify → Return**
 
-Aafno brings the lost-and-found process into one organized platform with:
+---
 
-* Lost and found item posting
-* Hyperlocal discovery
-* Search and filtering
-* Item details and status tracking
-* Claim and verification workflow
-* Privacy-conscious handover process
-* Clear status indicators
-* Mobile-friendly interface
+## 🎨 Design & User Experience
 
-## ✨ Key Features
+Before starting the development, we spent a good amount of time working on the design.
+
+We used **Figma** and **Google Stitch** to create and explore our screens.
+
+Our design went through multiple changes during the process.
+
+We first created our initial design and showed it to our mentor, **Sajina Joshi**. She pointed out several mistakes and things that we had overlooked.
+
+That feedback helped us rethink parts of the design and create a better version.
+
+Even during the hackathon, we noticed some smaller issues and made further changes as we worked.
+
+So the design you see here isn't something we got right on the first try. It changed as we received feedback and actually started building the project.
+
+---
+
+## ✨ Main Features
 
 ### 🔎 Browse & Search
 
-Users can browse reported lost and found items and search for specific belongings.
+Users can browse through lost and found items and search for something they are looking for.
 
-### 📍 Hyperlocal Discovery
+### 📍 Item Details
 
-Items can be associated with locations and wards, making it easier to find relevant belongings within a local community.
+Each post contains important information about the item so users can understand what was lost or found.
 
-### 📦 Lost & Found Listings
+### 📦 Lost & Found Posts
 
-Users can create and explore structured listings containing important information about an item.
+Users can create posts for items they have lost or found.
 
-### 🛡️ Claim & Verification
+### 🔐 Claim & Verification
 
-The platform provides a structured process for users to claim an item and verify ownership before handover.
+We wanted to avoid a situation where just anyone could claim an item.
 
-### 🔄 Status Tracking
+That's why we included a claim and verification flow to make the process more reliable.
 
-Items can move through different states such as:
+### 📊 Status Tracking
+
+Items can have different statuses such as:
 
 * Lost
 * Found
 * Verifying
 * Returned
 
+This helps users understand what is happening with an item.
+
 ### 👤 User Dashboard
 
-Users can keep track of their posts, claims, and activity from a centralized interface.
+Users can keep track of their own posts and claims from their dashboard.
 
-### 📱 Responsive Design
-
-The interface is designed with a mobile-first approach and adapts to different screen sizes.
-
-## 🎨 Design & UX
-
-The interface was designed with a focus on:
-
-* Simplicity
-* Trust
-* Accessibility
-* Clear visual hierarchy
-* Minimal cognitive load
-* Consistent components
-* Responsive layouts
-
-The project went through multiple design iterations based on mentor feedback and team discussions.
-
-Our initial design was reviewed by our mentor, **Sajina Joshi**, who helped us identify several usability and design issues. We then refined the design and improved the user flow before continuing development during the hackathon.
+---
 
 ## 🛠️ Technologies & Tools
 
+The technologies and tools used in the project include:
+
 ### Development
 
-* React
-* JavaScript
 * HTML
 * CSS
+* JavaScript
+* React
 * Tailwind CSS
 
 ### Design
@@ -101,180 +101,140 @@ Our initial design was reviewed by our mentor, **Sajina Joshi**, who helped us i
 * Figma
 * Google Stitch
 
-### Development & Collaboration
+### Development Tools
 
+* Visual Studio Code
 * Git
 * GitHub
-* Visual Studio Code
 
-### AI-Assisted Development
+We mainly focused on using tools that helped us build and improve the project within the limited time of the hackathon.
 
-We also used AI-assisted development and iterative prompting during the development process for tasks such as:
+---
 
-* Debugging
-* Code assistance
-* UI improvements
-* Problem solving
-* Refining implementation ideas
+## 👥 Our Team
 
-AI-generated suggestions were reviewed and adapted by the team rather than being used blindly.
+### Team Dal Bhat Power
 
-## 👥 Team
+| Member  | Contribution        |
+| ------- | ------------------- |
+| Aditya  | Project development |
+| Sumit   | Project development |
+| Basanta | Project development |
+| Sigas   | Project development |
 
-| Member      | Role        |
-| ----------- | ----------- |
-| **Aditya**  | Team Member |
-| **Sumit**   | Team Member |
-| **Basanta** | Team Member |
-| **Sigas**   | Team Member |
+We worked together throughout the project instead of treating every part as completely separate.
 
-We worked collaboratively across planning, design, development, debugging, and refinement.
+Whenever someone got stuck, we discussed the problem together and tried to figure it out as a team.
 
-## 🏃 Our Hackathon Journey
+> **Note:** The contribution descriptions above can be replaced with each member's exact role.
 
-### 1. Ideation
+---
 
-We started by discussing the problem as a team and combining our personal experiences and observations.
+## 🚀 Our Hackathon Journey
 
-### 2. Mentor Interaction
+Our process was roughly:
 
-We connected with our mentor and presented our initial concept for feedback.
+**Idea → Design → Mentor Feedback → Redesign → Development → Testing → Improvements**
 
-### 3. Design
+We first discussed different ideas and eventually decided to work on the lost and found problem.
 
-We created the initial interface and design using **Google Stitch and Figma**.
+After that, we worked on the first version of the design using Figma and Google Stitch.
 
-### 4. First Pitch
+We presented our plan to our mentor, Sajina Joshi, and received feedback about several mistakes in our design.
 
-We presented the design and project plan to our mentor, **Sajina Joshi**.
+We went back, discussed the feedback, and made another version.
 
-### 5. Feedback & Iteration
+Once the hackathon started, we began putting the design into the actual project.
 
-Our mentor identified several mistakes and areas for improvement. We discussed the feedback as a team and redesigned parts of the interface.
+While developing, we found more small issues and changes that needed to be made. We worked on those together and continued improving the project.
 
-### 6. Hackathon Development
+It wasn't a completely straight process, but that was also one of the main things we learned from the hackathon.
 
-During the hackathon, we identified additional small issues in the design and implementation and worked together to fix and improve them.
-
-### 7. Final Product
-
-We continued refining the user experience, integrating our work, debugging issues, and preparing the final product.
+---
 
 ## 🧩 Challenges We Faced
 
-Some of the challenges we encountered during development included:
+Building the project in a limited amount of time came with its own problems.
 
-* Working under a limited hackathon timeline
-* Identifying usability issues in the initial design
-* Integrating different parts of the project
-* Debugging unexpected implementation issues
-* Maintaining responsive layouts
-* Coordinating development across four team members
-* Iterating quickly based on mentor feedback
+Some of the challenges we faced were:
 
-### 💪 How We Overcame Them
+* Finding mistakes in our initial design
+* Making changes while development was already happening
+* Fixing bugs
+* Managing everyone's work
+* Git and GitHub issues
+* Working under time pressure
+* Deciding which features were important enough to prioritize
 
-We relied on continuous communication, division of responsibilities, iterative development, testing, debugging, and mentor feedback.
+One thing we learned was that trying to make everything perfect isn't always the best approach during a hackathon.
 
-Instead of trying to make the first version perfect, we continuously **built → tested → identified problems → fixed → improved**.
+We had to prioritize the important parts, solve problems one by one, and keep moving forward.
+
+---
 
 ## 📚 What We Learned
 
-Through this hackathon, we learned more than just technical implementation.
+The hackathon wasn't only about building a website.
 
-### Technical
+We also learned a lot about working as a team and actually turning an idea into a working project.
 
-* Building responsive interfaces
-* Working with React and Tailwind CSS
-* Using Git and GitHub collaboratively
-* Debugging real project issues
-* Turning designs into working interfaces
+Some of the biggest things we learned were:
 
-### Teamwork
+* Getting feedback early is useful
+* Your first design won't always be your best design
+* Testing helps find problems you don't notice yourself
+* Communication makes team development easier
+* Git and GitHub become important when multiple people are working together
+* Time management matters a lot during a hackathon
+* Sometimes you need to choose between adding a new feature and improving an existing one
 
-* Dividing responsibilities effectively
-* Communicating during development
-* Reviewing each other's work
-* Solving problems together
-* Working under time pressure
+Most importantly, we got to experience what it's like to take an idea from discussion to design and then to an actual working project.
 
-### Product Development
+---
 
-Most importantly, we learned that building a product is an iterative process.
+## 🔮 What We'd Like to Improve
 
-**A good idea is only the beginning.**
+Aafno is still a project that we can improve further.
 
-> Build. Test. Get feedback. Fix. Improve. Repeat.
+Some things we'd like to work on in the future include:
 
-## 🔮 Future Improvements
+* Better item verification
+* More secure communication between users
+* Location-based item discovery
+* Notifications
+* Improved search and filtering
+* A more complete backend
+* Better image handling
+* Improved mobile experience
+* More testing and security
 
-With additional development time, we would like to explore:
+These are ideas we'd like to explore if we continue developing Aafno after the hackathon.
 
-* Real-time notifications
-* Improved location-based discovery
-* Stronger identity and ownership verification
-* More advanced search and filtering
-* Image-based item matching
-* Secure in-app communication
-* Enhanced moderation and reporting
-* Backend and database integration
-* Analytics and community insights
-* Further accessibility improvements
-
-## 📸 Screenshots
-
-Add screenshots of the final application here.
-
-Example:
-
-```text
-docs/
-├── home.png
-├── browse.png
-├── item-details.png
-├── claim.png
-└── dashboard.png
-```
-
-Then display them using:
-
-```markdown
-![Aafno Home](docs/home.png)
-![Aafno Browse](docs/browse.png)
-![Aafno Item Details](docs/item-details.png)
-```
+---
 
 ## ⚙️ Getting Started
 
-### Prerequisites
+If you want to run the project locally:
 
-Make sure you have installed:
-
-* Node.js
-* npm
-* Git
-
-### Installation
-
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/primeitclub/Team-Dal-Bhat-Power.git
 ```
 
-Move into the project directory:
+### 2. Open the project folder
 
 ```bash
 cd Team-Dal-Bhat-Power
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
 npm install
 ```
 
-### Run the Development Server
+### 4. Start the development server
 
 ```bash
 npm run dev
@@ -282,27 +242,30 @@ npm run dev
 
 Then open the local development URL shown in your terminal.
 
+---
+
 ## 🤝 Contributing
 
-This project was developed as a collaborative hackathon project.
+This project was created as a hackathon project by Team Dal Bhat Power.
 
-If you would like to improve the project:
+If you have suggestions, find a bug, or want to improve something, feel free to create an issue or submit a pull request.
 
-1. Fork the repository
-2. Create a new branch
-3. Make your changes
-4. Test your changes
-5. Commit your changes
-6. Open a Pull Request
+---
 
 ## 🏆 Hackathon Project
 
-Built with teamwork, creativity, rapid iteration, and a lot of debugging during the hackathon.
+**Aafno — Lost & Found, Reunited**
 
-**Team Dal Bhat Power**
+Built by **Team Dal Bhat Power** during our hackathon.
 
-> *Aafno — Lost & Found, Reunited.*
+---
 
-## 📄 License
+## ❤️ Final Note
 
-This project is created for educational and hackathon purposes.
+Aafno started as a simple idea from a team discussion.
+
+It went through designs, feedback, mistakes, redesigns, bugs, and a lot of last-minute changes before becoming the project you see here.
+
+We're proud of what we managed to build within the hackathon, and there's still a lot we would like to improve.
+
+**Lost something? Maybe Aafno can help you find it.**
