@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { getItems } from "../services/items";
-import { CATEGORIES, WARDS, isDocumentCategory } from "../lib/constants";
+import { CATEGORIES, DISTRICTS, isDocumentCategory } from "../lib/constants";
 import ItemCard from "../component/ItemCard";
 import Spinner from "../component/Spinner";
 import Button from "../component/Button";
@@ -12,6 +12,7 @@ export default function Home() {
   const [typeFilter, setTypeFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
   const [issueDateFilter, setIssueDateFilter] = useState("");
+  const [documentNameFilter, setDocumentNameFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
   async function fetchItems() {
@@ -19,6 +20,10 @@ export default function Home() {
     const data = await getItems();
     setItems(data.filter((item) => item.status !== "completed"));
     setLoading(false);
+  }
+  if (documentNameFilter && isDocumentCategory(category)) {
+    const q = documentNameFilter.toLowerCase().trim();
+    result = result.filter((i) => `${i.documentName || ""} ${i.documentId || ""}`.toLowerCase().includes(q));
   }
 
   useEffect(() => {
@@ -42,7 +47,7 @@ export default function Home() {
 
     // Location/ward filter
     if (locationFilter) {
-      result = result.filter((i) => i.ward === locationFilter);
+      result = result.filter((i) => (i.district || i.ward || "") === locationFilter);
     }
 
     // General search matches the public listing fields.
@@ -53,8 +58,9 @@ export default function Home() {
           i.title || "",
           i.description || "",
           i.category || "",
-          i.ward || "",
-          i.documentId || i.documentName || "",
+          i.district || i.ward || "",
+          i.documentId || "",
+          i.documentName || "",
           i.issuedDate || "",
         ];
         return searchableFields.some((field) =>
@@ -78,6 +84,7 @@ export default function Home() {
     locationFilter,
     searchQuery,
     issueDateFilter,
+    documentNameFilter,
   ]);
 
   return (
@@ -164,24 +171,30 @@ export default function Home() {
           className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
         >
           <option value="">All locations</option>
-          {WARDS.map((w) => (
-            <option key={w} value={w}>{w}</option>
+          {DISTRICTS.map((d) => (
+            <option key={d} value={d}>{d}</option>
           ))}
         </select>
 
         {isDocumentCategory(category) && (
-          <input
-            type="date"
-            value={issueDateFilter}
-            onChange={(e) => setIssueDateFilter(e.target.value)}
-            className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
-            title="Filter by issue date"
-          />
+          <input type="text" value={documentNameFilter} onChange={(e) => setDocumentNameFilter(e.target.value)} placeholder="Document name / ID" className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800" />
+        )}
+        {isDocumentCategory(category) && (
+          <label className="text-xs font-semibold text-ink-500">
+            Issue date (DD/MM/YYYY)
+            <input
+              type="date"
+              value={issueDateFilter}
+              onChange={(e) => setIssueDateFilter(e.target.value)}
+              className="mt-1 block rounded-full border border-ink-200 bg-white px-4 py-3 text-sm font-normal text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+              title="Filter by issue date"
+            />
+          </label>
         )}
       </div>
 
       {/* Clear filters button */}
-      {(category || typeFilter || locationFilter || searchQuery || issueDateFilter) && (
+      {(category || typeFilter || locationFilter || searchQuery || issueDateFilter || documentNameFilter) && (
         <div className="mb-3 flex justify-end">
           <Button
             variant="ghost"
@@ -192,6 +205,7 @@ export default function Home() {
               setLocationFilter("");
               setSearchQuery("");
               setIssueDateFilter("");
+              setDocumentNameFilter("");
             }}
           >
             Clear all filters
@@ -216,6 +230,7 @@ export default function Home() {
               setLocationFilter("");
               setSearchQuery("");
               setIssueDateFilter("");
+              setDocumentNameFilter("");
             }}
           >
             Clear all filters

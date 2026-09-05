@@ -91,7 +91,7 @@ export default function ItemDetail() {
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-500">
         <TypeBadge type={item.type} small />
-        <span>📍 {item.ward}</span>
+        <span>📍 {item.district || item.ward}</span>
         <span>· posted {timeAgo(item.createdAt)}</span>
       </div>
 

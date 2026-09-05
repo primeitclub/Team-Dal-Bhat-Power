@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { itemService } from "../services/items";
-import { CATEGORIES, WARDS, isDocumentCategory } from "../lib/constants";
+import { CATEGORIES, DISTRICTS, isDocumentCategory } from "../lib/constants";
 
 export default function PostItem() {
   const { user } = useAuth();
@@ -11,8 +11,9 @@ export default function PostItem() {
   const [type, setType] = useState("lost");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
-  const [ward, setWard] = useState("");
+  const [district, setDistrict] = useState("");
   const [description, setDescription] = useState("");
+  const [documentName, setDocumentName] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [issuedDate, setIssuedDate] = useState("");
   const [verificationQuestion, setVerificationQuestion] = useState("");
@@ -26,11 +27,11 @@ export default function PostItem() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!user) return alert("Please log in to post an item.");
-    if (!title || !category || !ward) return alert("Fill required fields");
+    if (!title || !category || !district) return alert("Fill required fields");
     if (!isDoc && (!verificationQuestion || !verificationAnswer))
       return alert("Add a verification question and its answer.");
-    if (isDoc && (!documentId.trim() || !issuedDate))
-      return alert("Document ID and issue date are required for document listings.");
+    if (isDoc && !documentId.trim())
+      return alert("Document ID is required for document listings.");
     if (!contact) return alert("Add a contact number so the matched party can reach you.");
 
     setSubmitting(true);
@@ -47,10 +48,12 @@ export default function PostItem() {
         type,
         title,
         category,
-        ward,
+        district,
+        ward: district,
         description,
+        documentName: isDoc ? documentName.trim() : "",
         documentId: isDoc ? documentId.trim() : "",
-        issuedDate: isDoc
+        issuedDate: isDoc && issuedDate
           ? `${issuedDate.slice(8, 10)}/${issuedDate.slice(5, 7)}/${issuedDate.slice(0, 4)}`
           : "",
         verificationQuestion: isDoc
@@ -137,18 +140,18 @@ export default function PostItem() {
           </select>
         </div>
 
-        {/* Ward */}
+        {/* District */}
         <div>
-          <label className="mb-1 block text-xs font-bold text-ink-700">Ward / Area *</label>
+          <label className="mb-1 block text-xs font-bold text-ink-700">District *</label>
           <select
-            value={ward}
-            onChange={(e) => setWard(e.target.value)}
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
             className={fieldClass}
             required
           >
-            <option value="">Select ward</option>
-            {WARDS.map((w) => (
-              <option key={w} value={w}>{w}</option>
+            <option value="">Select district</option>
+            {DISTRICTS.map((d) => (
+              <option key={d} value={d}>{d}</option>
             ))}
           </select>
         </div>
@@ -169,13 +172,17 @@ export default function PostItem() {
         {isDoc && (
           <>
             <div>
-              <label className="mb-1 block text-xs font-bold text-ink-700">Issue date *</label>
+              <label className="mb-1 block text-xs font-bold text-ink-700">Document Name *</label>
+              <input type="text" value={documentName} onChange={(e) => setDocumentName(e.target.value)} className={fieldClass} required />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ink-700">Issue date <span className="font-normal text-ink-400">(optional)</span></label>
+              <p className="mb-1 text-xs font-semibold text-brand-700">DD/MM/YYYY</p>
               <input
                 type="date"
                 value={issuedDate}
                 onChange={(e) => setIssuedDate(e.target.value)}
                 className={fieldClass}
-                required
               />
             </div>
           </>

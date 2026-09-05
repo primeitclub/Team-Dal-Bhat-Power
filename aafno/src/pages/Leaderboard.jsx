@@ -1,21 +1,16 @@
-// TODO: replace with getLeaderboard() from src/services/rewards.js
-const MOCK_LEADERBOARD = [
-  { uid: "u1", displayName: "Sujan Shrestha", confirmedReturns: 14 },
-  { uid: "u2", displayName: "Anup Shahi", confirmedReturns: 11 },
-  { uid: "u3", displayName: "Prakriti Karki", confirmedReturns: 9 },
-  { uid: "u4", displayName: "Bibek Thapa", confirmedReturns: 6 },
-  { uid: "u5", displayName: "Sabina Gurung", confirmedReturns: 5 },
-];
+import { useEffect, useState } from "react";
+import { subscribeToFinderOfMonth } from "../services/rewards";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
 export default function Leaderboard() {
-  const ranked = MOCK_LEADERBOARD.slice(0, 10);
+  const [ranked, setRanked] = useState([]);
+  useEffect(() => subscribeToFinderOfMonth(setRanked), []);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6">
-      <h1 className="text-xl font-extrabold text-ink-900">Top finders</h1>
-      <p className="mt-1 text-sm text-ink-500">Ranked by confirmed returns of found items.</p>
+      <h1 className="text-xl font-extrabold text-ink-900">Finder of the Month</h1>
+      <p className="mt-1 text-sm text-ink-500">Ranked by verified returns this month.</p>
 
       <div className="mt-5 flex flex-col gap-2">
         {ranked.map((user, i) => (
@@ -30,9 +25,9 @@ export default function Leaderboard() {
             <span className={`w-7 text-center text-base font-extrabold ${i === 0 ? "text-white/80" : "text-ink-400"}`}>
               {MEDALS[i] ?? i + 1}
             </span>
-            <span className="flex-1 truncate text-sm font-bold">{user.displayName}</span>
+            <span className="flex-1 truncate text-sm font-bold">{user.displayName || user.uid}</span>
             <span className={`text-sm font-bold ${i === 0 ? "text-white" : "text-brand-700"}`}>
-              {user.confirmedReturns} returns
+              {user.confirmedReturns || 0} returns
             </span>
           </div>
         ))}
