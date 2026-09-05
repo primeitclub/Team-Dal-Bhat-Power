@@ -56,7 +56,7 @@ export default function ItemCard({ item }) {
         </div>
         <div className="mt-0.5 flex items-center gap-1 text-xs text-ink-500">
           <span>📍</span>
-          <span className="truncate">{item.ward}</span>
+          <span className="truncate">{item.district || item.ward}</span>
         </div>
         <div className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-500">
           <TypeBadge type={item.type} small />

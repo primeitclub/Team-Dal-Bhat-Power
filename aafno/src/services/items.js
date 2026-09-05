@@ -90,8 +90,8 @@ export async function getMyItems(uid) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
-export async function updateItemStatus(itemId, status) {
-  await updateDoc(doc(db, "items", itemId), { status });
+export async function updateItemStatus(itemId, status, extra = {}) {
+  await updateDoc(doc(db, "items", itemId), { status, ...extra });
 }
 
 export async function confirmHandoff(itemId, side) {

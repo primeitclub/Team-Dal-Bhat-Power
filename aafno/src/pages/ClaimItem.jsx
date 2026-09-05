@@ -79,7 +79,7 @@ export default function ClaimItem() {
       // the Verified Match page with shared contacts.
       const nextStatus =
         item.type === "lost" ? "waiting_for_claim" : "waiting_for_claimant";
-      await itemService.updateStatus(id, nextStatus);
+      await itemService.updateStatus(id, nextStatus, { matchedClaimantId: user.uid });
 
       navigate(`/item/${id}/verified`, { replace: true });
     } catch (err) {

@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { itemService } from "../services/items";
 import { getClaimsForItem } from "../services/claims";
 import Button from "../component/Button";
+import { awardCompletionPoints } from "../services/rewards";
 
 export default function Handoff() {
   const { id } = useParams();
@@ -22,6 +23,9 @@ export default function Handoff() {
           setItem(itemData);
           setClaims(claimsData);
           setLoading(false);
+          if (itemData?.status === "completed") {
+            navigate("/completed", { replace: true });
+          }
         }
       })
       .catch(() => {
@@ -65,7 +69,13 @@ export default function Handoff() {
       const side = isLoser ? "lost" : "found";
       const updatedItem = await itemService.confirmHandoff(id, side);
       setItem(updatedItem);
-      if (updatedItem.status === "completed") navigate("/completed");
+      if (updatedItem.status === "completed") {
+        const finderId = updatedItem.type === "lost"
+          ? updatedItem.matchedClaimantId
+          : updatedItem.postedBy;
+        if (finderId) await awardCompletionPoints(finderId, updatedItem);
+        navigate("/completed");
+      }
     } catch (err) {
       alert(err.message || "Could not confirm handoff.");
     } finally {

@@ -19,6 +19,7 @@ export async function signup(email, password, displayName) {
     email,
     displayName,
     phone: "",
+    points: 0,
     confirmedReturns: 0,
     createdAt: serverTimestamp(),
   });
@@ -39,6 +40,7 @@ export async function loginWithGoogle() {
       email: cred.user.email || "",
       displayName: cred.user.displayName || "",
       phone: cred.user.phoneNumber || "",
+      points: 0,
       confirmedReturns: 0,
       createdAt: serverTimestamp(),
     });
@@ -60,6 +62,7 @@ export async function savePhoneProfile(user, displayName) {
     email: user.email || "",
     displayName: displayName || "",
     phone: user.phoneNumber || "",
+    points: 0,
     confirmedReturns: 0,
     createdAt: serverTimestamp(),
   }, { merge: true });
