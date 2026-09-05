@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
 import { getItems } from "../services/items";
-import { CATEGORIES } from "../lib/constants";
+import { CATEGORIES, WARDS, isDocumentCategory } from "../lib/constants";
 import ItemCard from "../component/ItemCard";
 import Spinner from "../component/Spinner";
 import Button from "../component/Button";
@@ -11,13 +10,13 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
-  const [docQuery, setDocQuery] = useState("");
-  const [dateQuery, setDateQuery] = useState("");
-  const navigate = useNavigate();
+  const [locationFilter, setLocationFilter] = useState("");
+  const [issueDateFilter, setIssueDateFilter] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   async function fetchItems() {
     setLoading(true);
-    const data = await getItems({ category: category || undefined });
+    const data = await getItems();
     setItems(data);
     setLoading(false);
   }
@@ -26,16 +25,60 @@ export default function Home() {
     fetchItems();
   }, [category]);
 
-  // Document Name + Issue Date are searchable (req #1) — client-side prefix
-  // match on the already-fetched listings, same pattern as typeFilter.
-  const filtered = (typeFilter ? items.filter((i) => i.type === typeFilter) : items)
-    .filter((i) => {
-      if (!docQuery && !dateQuery) return true;
-      const nameMatch = !docQuery ||
-        (i.documentName || "").toLowerCase().includes(docQuery.toLowerCase());
-      const dateMatch = !dateQuery || (i.issuedDate || "").startsWith(dateQuery);
-      return nameMatch && dateMatch;
-    });
+  // Search and filter logic - works together
+  const filtered = useMemo(() => {
+    let result = items;
+
+    // Type filter (lost/found)
+    if (typeFilter) {
+      result = result.filter((i) => i.type === typeFilter);
+    }
+
+    // Category filter
+    if (category) {
+      const selectedCategory = category.trim().toLowerCase();
+      result = result.filter((i) => (i.category || "").trim().toLowerCase() === selectedCategory);
+    }
+
+    // Location/ward filter
+    if (locationFilter) {
+      result = result.filter((i) => i.ward === locationFilter);
+    }
+
+    // General search matches the public listing fields.
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase().trim();
+      result = result.filter((i) => {
+        const searchableFields = [
+          i.title || "",
+          i.description || "",
+          i.category || "",
+          i.ward || "",
+          i.documentId || i.documentName || "",
+          i.issuedDate || "",
+        ];
+        return searchableFields.some((field) =>
+          field.toLowerCase().includes(query)
+        );
+      });
+    }
+
+    if (issueDateFilter && isDocumentCategory(category)) {
+      const formattedDate = `${issueDateFilter.slice(8, 10)}/${issueDateFilter.slice(5, 7)}/${issueDateFilter.slice(0, 4)}`;
+      result = result.filter((i) => {
+        return (i.issuedDate || "") === formattedDate || (i.issuedDate || "") === issueDateFilter;
+      });
+    }
+
+    return result;
+  }, [
+    items,
+    typeFilter,
+    category,
+    locationFilter,
+    searchQuery,
+    issueDateFilter,
+  ]);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -73,59 +116,88 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Search + chips row */}
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="relative flex-1">
-          <svg className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input
-            type="text"
-            value={docQuery}
-            onChange={(e) => setDocQuery(e.target.value)}
-            placeholder="Search document name…"
-            className="w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-sm text-ink-800 shadow-[var(--shadow-soft)] placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
-          />
-        </div>
+      {/* Search bar */}
+      <div className="mb-3 relative flex-1 sm:flex-none sm:w-full">
+        <svg className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input
-          type="date"
-          value={dateQuery}
-          onChange={(e) => setDateQuery(e.target.value)}
-          className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
-          title="Filter by issue date"
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search by item name, description, category, or location…"
+          className="w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-sm text-ink-800 shadow-[var(--shadow-soft)] placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
         />
-        <button onClick={() => navigate("/leaderboard")} className="flex-none text-xs font-bold text-brand-700 hover:underline">
-          Leaderboard →
-        </button>
       </div>
 
-      {/* Filter chips — horizontal scroll on mobile, wrap on desktop */}
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        {["", "lost", "found"].map((t) => (
-          <button
-            key={t}
-            onClick={() => setTypeFilter(t)}
-            className={`flex-none rounded-full border px-4 py-2 text-xs font-bold transition ${
-              typeFilter === t
-                ? "border-brand-700 bg-brand-700 text-white"
-                : "border-ink-200 bg-white text-ink-600 shadow-[0_1px_4px_rgba(30,41,59,0.025)]"
-            }`}
-          >
-            {t === "" ? "All" : t === "lost" ? "Lost" : "Found"}
-          </button>
-        ))}
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            onClick={() => setCategory(category === c ? "" : c)}
-            className={`flex-none rounded-full border px-4 py-2 text-xs font-bold transition ${
-              category === c
-                ? "border-brand-700 bg-brand-700 text-white"
-                : "border-ink-200 bg-white text-ink-600 shadow-[0_1px_4px_rgba(30,41,59,0.025)]"
-            }`}
-          >
-            {c}
-          </button>
-        ))}
+      {/* Filter bar — category, type, location, document name, issue date */}
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+        {/* Category filter */}
+        <select
+          value={category}
+          onChange={(e) => {
+            const nextCategory = e.target.value;
+            setCategory(nextCategory);
+            if (!isDocumentCategory(nextCategory)) setIssueDateFilter("");
+          }}
+          className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+        >
+          <option value="">All categories</option>
+          {CATEGORIES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+
+        {/* Type filter (lost/found) */}
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+        >
+          <option value="">All types</option>
+          <option value="lost">Lost</option>
+          <option value="found">Found</option>
+        </select>
+
+        {/* Location/ward filter */}
+        <select
+          value={locationFilter}
+          onChange={(e) => setLocationFilter(e.target.value)}
+          className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+        >
+          <option value="">All locations</option>
+          {WARDS.map((w) => (
+            <option key={w} value={w}>{w}</option>
+          ))}
+        </select>
+
+        {isDocumentCategory(category) && (
+          <input
+            type="date"
+            value={issueDateFilter}
+            onChange={(e) => setIssueDateFilter(e.target.value)}
+            className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+            title="Filter by issue date"
+          />
+        )}
       </div>
+
+      {/* Clear filters button */}
+      {(category || typeFilter || locationFilter || searchQuery || issueDateFilter) && (
+        <div className="mb-3 flex justify-end">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setCategory("");
+              setTypeFilter("");
+              setLocationFilter("");
+              setSearchQuery("");
+              setIssueDateFilter("");
+            }}
+          >
+            Clear all filters
+          </Button>
+        </div>
+      )}
 
       {/* Items grid */}
       {loading ? (
@@ -138,9 +210,15 @@ export default function Home() {
             variant="ghost"
             size="md"
             className="mt-4"
-            onClick={() => { setCategory(""); setTypeFilter(""); }}
+            onClick={() => {
+              setCategory("");
+              setTypeFilter("");
+              setLocationFilter("");
+              setSearchQuery("");
+              setIssueDateFilter("");
+            }}
           >
-            Clear filters
+            Clear all filters
           </Button>
         </div>
       ) : (

@@ -1,9 +1,8 @@
 export const CATEGORIES = [
   "Electronics",
-  "Documents",
-  "Academic Certificates",
-  "Government Documents",
-  "Other Official Documents",
+  "Certificate",
+  "Government Document",
+  "Regular Document",
   "Clothing",
   "Bags & Wallets",
   "Keys",
@@ -13,10 +12,9 @@ export const CATEGORIES = [
 ];
 
 export const DOCUMENT_CATEGORIES = new Set([
-  "Documents",
-  "Academic Certificates",
-  "Government Documents",
-  "Other Official Documents",
+  "Certificate",
+  "Government Document",
+  "Regular Document",
 ]);
 
 export const isDocumentCategory = (c) => DOCUMENT_CATEGORIES.has(c);

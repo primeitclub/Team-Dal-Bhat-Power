@@ -31,7 +31,7 @@ export default function VerifiedMatch() {
   }, [id]);
 
   if (loading) {
-    return <div className="flex h-[60vh] items-center justify-center text-ink-400">Loading…</div>;
+    return <div className="flex h-[60vh] items-center justify-center">Loading…</div>;
   }
 
   if (!item || !claim) {

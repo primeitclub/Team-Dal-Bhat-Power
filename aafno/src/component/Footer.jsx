@@ -16,7 +16,7 @@ export default function Footer() {
             Aafno
           </Link>
           <p className="mt-2 text-[11px] text-ink-400">
-            Community-powered lost & found for Nepal.
+            Community-powered lost &amp; found for Nepal.
           </p>
         </div>
 
