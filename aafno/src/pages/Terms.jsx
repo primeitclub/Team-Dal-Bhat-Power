@@ -4,18 +4,34 @@ export default function Terms() {
       <h1 className="mb-4 text-2xl font-bold text-gray-900">
         Terms of Service
       </h1>
+
       <p className="mb-3">
-        Aafno is a community platform for reporting and matching lost and found
-        items.
+        Aafno helps people reconnect lost and found items. By using the app,
+        you agree to use the service responsibly and provide accurate
+        information.
       </p>
+
       <p className="mb-3">
-        Users must provide accurate information and act honestly during item
-        verification and handoff. Misuse of the platform, harassment, or
-        fraudulent claims may lead to account restrictions.
+        You are responsible for the information you submit when posting,
+        claiming, or handing off an item. Do not submit false, misleading, or
+        harmful information.
       </p>
+
+      <p className="mb-3">
+        Claims may require verification before contact information is shared.
+        This verification process is intended to help ensure that items are
+        returned to their rightful owners.
+      </p>
+
+      <p className="mb-3">
+        Aafno does not guarantee that every lost item will be recovered or
+        that every user-provided claim is legitimate. Users should exercise
+        appropriate caution when arranging a handoff.
+      </p>
+
       <p>
-        We do not guarantee the recovery of every item, but we strive to create
-        a safe process for owners and finders to reconnect.
+        By continuing to use the app, you agree to these terms and to the
+        privacy practices described in our Privacy Policy.
       </p>
     </div>
   );
