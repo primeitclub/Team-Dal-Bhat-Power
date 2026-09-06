@@ -6,14 +6,8 @@ export default function Footer() {
       <div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-3">
         {/* Brand */}
         <div>
-          <Link to="/" className="mb-3 flex items-center gap-2 text-base font-extrabold text-ink-900">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-[0_4px_10px_rgba(98,70,234,0.25)]">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />
-                <path d="M9.5 11l1.7 1.7 3.3-3.4" />
-              </svg>
-            </span>
-            Aafno
+          <Link to="/" className="mb-3 inline-flex" aria-label="Aafno home">
+            <img src="/aafno-logo.png" alt="Aafno" className="h-16 w-[110px] object-contain" />
           </Link>
           <p className="mt-2 text-[11px] text-ink-400">
             Community-powered lost &amp; found for Nepal.

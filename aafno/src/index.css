@@ -8,51 +8,128 @@
 */
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
 
-  --color-brand-900: #3f2aa8;
-  --color-brand-800: #4f35c9;
-  --color-brand-700: #6246ea; /* primary */
-  --color-brand-600: #7357f0;
-  --color-brand-500: #8b73f5;
-  --color-brand-100: #ddd6fe;
-  --color-brand-50: #f4f1ff;
+  --color-brand-900: #174a78;
+  --color-brand-800: #1d5b91;
+  --color-brand-700: #286aa6;
+  --color-brand-600: #3d7fba;
+  --color-brand-500: #6a9dca;
+  --color-brand-100: #cfe1f1;
+  --color-brand-50: #edf4fa;
 
-  --color-ink-900: #111827;
-  --color-ink-800: #202735;
-  --color-ink-700: #384152;
-  --color-ink-600: #556074;
-  --color-ink-500: #697386;
-  --color-ink-400: #98a1b2;
-  --color-ink-300: #d8dce7;
-  --color-ink-200: #e7e9f0;
-  --color-ink-100: #f3f5fa;
-  --color-ink-50: #f8faff;
+  --color-ink-900: #0f172a;
+  --color-ink-800: #1e293b;
+  --color-ink-700: #334155;
+  --color-ink-600: #475569;
+  --color-ink-500: #64748b;
+  --color-ink-400: #94a3b8;
+  --color-ink-300: #cbd5e1;
+  --color-ink-200: #e2e8f0;
+  --color-ink-100: #f1f5f9;
+  --color-ink-50: #eef7ff;
 
-  --color-success-700: #15803d;
-  --color-success-600: #16a34a;
-  --color-success-50: #f0fdf4;
+  --color-success-700: #176b5d;
+  --color-success-600: #238b78;
+  --color-success-50: #eaf5f0;
 
-  --color-waiting-700: #b45309;
-  --color-waiting-600: #d97706;
-  --color-waiting-50: #fffbeb;
+  --color-waiting-700: #8a642f;
+  --color-waiting-600: #a97835;
+  --color-waiting-50: #fbf3e2;
 
-  --color-lost-700: #be123c;
-  --color-lost-600: #e11d48;
-  --color-lost-50: #fff1f2;
+  --color-lost-700: #994342;
+  --color-lost-600: #b94a48;
+  --color-lost-50: #f9e9e5;
 
-  --shadow-soft: 0 2px 8px rgba(30, 41, 59, 0.055);
-  --shadow-md: 0 8px 24px rgba(30, 41, 59, 0.09);
-  --shadow-lg: 0 18px 45px rgba(30, 41, 59, 0.14);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
 }
 
 body {
+  min-width: 320px;
   background:
-    radial-gradient(900px 420px at 50% -8%, rgba(222, 218, 255, 0.75) 0%, rgba(222, 218, 255, 0) 62%),
+    radial-gradient(1200px 600px at 15% -5%, #e6f5f2 0%, rgba(230, 245, 242, 0) 55%),
+    radial-gradient(1000px 500px at 100% 0%, #eaf1fb 0%, rgba(234, 241, 251, 0) 50%),
     var(--color-ink-50);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hide scrollbars on horizontal chip/filter rows, matching the reference .filters */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(20, 125, 120, 0.28);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--color-brand-100);
+  color: var(--color-brand-900);
+}
+
+.app-main {
+  width: 100%;
+}
+
+.surface-card {
+  border: 1px solid var(--color-ink-200);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.form-input {
+  min-height: 3rem;
+  border: 1px solid var(--color-ink-300);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--color-ink-800);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.rounded-full.bg-brand-700,
+.rounded-full.bg-success-600 {
+  border-radius: 0.75rem;
+}
+
+.form-input:hover {
+  border-color: var(--color-ink-400);
+}
+
+.form-input:focus {
+  border-color: var(--color-brand-600);
+  box-shadow: 0 0 0 4px rgba(40, 106, 166, 0.14);
+  outline: none;
+}
+
+.form-input::placeholder {
+  color: var(--color-ink-400);
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }

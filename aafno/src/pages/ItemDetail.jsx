@@ -5,17 +5,18 @@ import { useAuth } from "../context/AuthContext";
 import { StatusBadge, TypeBadge } from "../component/StatusBadge";
 import Spinner from "../component/Spinner";
 import Button from "../component/Button";
+import { isDocumentCategory, formatIssueDate } from "../lib/constants";
 
 // Category → gradient, mirroring the reference thumbnails.
 const CATEGORY_GRADIENT = {
-  Documents: "bg-gradient-to-br from-slate-700 to-slate-900",
-  Electronics: "bg-gradient-to-br from-blue-600 to-blue-900",
-  "Bags & Wallets": "bg-gradient-to-br from-teal-500 to-teal-800",
-  Keys: "bg-gradient-to-br from-amber-600 to-amber-900",
-  Jewelry: "bg-gradient-to-br from-fuchsia-500 to-purple-800",
-  Clothing: "bg-gradient-to-br from-slate-400 to-slate-700",
-  Pets: "bg-gradient-to-br from-orange-500 to-orange-800",
-  Other: "bg-gradient-to-br from-slate-500 to-slate-800",
+Documents: "bg-[#314653]",
+Electronics: "bg-[#2d6871]",
+"Bags & Wallets": "bg-[#287d75]",
+Keys: "bg-[#8a693b]",
+Jewelry: "bg-[#536a72]",
+Clothing: "bg-[#6f7c84]",
+Pets: "bg-[#8a694c]",
+Other: "bg-[#52636c]",
 };
 const CATEGORY_ICON = {
   Documents: "📄",
@@ -62,17 +63,16 @@ export default function ItemDetail() {
       <div className="py-16 text-center text-ink-400">Item not found</div>
     );
 
-  const isOwner = user && item.postedBy === user.uid;
   const canClaim = user && item.postedBy !== user.uid && item.status === "open";
   const gradient = CATEGORY_GRADIENT[item.category] ?? CATEGORY_GRADIENT.Other;
   const icon = CATEGORY_ICON[item.category] ?? "📦";
 
   return (
-    <div className="mx-auto max-w-2xl">
-      {/* Photo hero */}
-      <div className={`relative flex h-52 items-center justify-center overflow-hidden rounded-2xl ${gradient} text-white`}>
+    <div className="mx-auto max-w-5xl">
+      <div className="grid gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(340px,.85fr)] lg:items-start">
+      <div className={`relative flex min-h-72 items-center justify-center overflow-hidden rounded-2xl ${gradient} text-white lg:min-h-[32rem]`}>
         {item.photoURL ? (
-          <img src={item.photoURL} alt={item.title} className="h-full w-full object-cover" />
+          <img src={item.photoURL} alt={item.title} className={`h-full w-full object-cover ${isDocumentCategory(item.category) && sessionStorage.getItem(`aafno:verified:${item.id}`) !== "true" ? "blur-xl" : ""}`} />
         ) : (
           <>
             <span className="text-6xl opacity-90">{icon}</span>
@@ -82,16 +82,15 @@ export default function ItemDetail() {
           </>
         )}
       </div>
-
-      {/* Title + status */}
-      <div className="mt-4 flex items-start justify-between gap-3">
+      <div>
+      <div className="flex items-start justify-between gap-3">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink-900">{item.title}</h1>
         <StatusBadge status={item.status} />
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-500">
         <TypeBadge type={item.type} small />
-        <span>📍 {item.ward}</span>
+        <span>📍 {item.district || item.ward}</span>
         <span>· posted {timeAgo(item.createdAt)}</span>
       </div>
 
@@ -99,22 +98,20 @@ export default function ItemDetail() {
         <p className="mt-4 text-sm leading-relaxed text-ink-700">{item.description}</p>
       )}
 
-      {/* Document identity — searchable fields surfaced on the detail */}
-      {(item.documentId || item.documentName) && (
-        <div className="mt-3 rounded-xl border border-brand-100 bg-brand-50 px-3.5 py-2.5 text-sm text-brand-800">
-          📄 {item.documentId || item.documentName}
-          {item.issuedDate && <span className="text-brand-600"> · issued {item.issuedDate}</span>}
+      {isDocumentCategory(item.category) && item.issuedDate && (
+        <div className="mt-5 border-y border-ink-200 py-3 text-sm font-semibold text-ink-700">
+          Issue Date: {formatIssueDate(item.issuedDate)}
         </div>
       )}
 
       {/* Poster card */}
       <div className="mt-5 flex items-center gap-3 rounded-xl border border-ink-200 bg-white p-3.5 shadow-[var(--shadow-soft)]">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-base font-extrabold text-white">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-700 text-base font-extrabold text-white">
           {(item.posterName ?? "?").charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-bold text-ink-900">Posted by {item.posterName ?? "Anonymous"}</div>
-          <div className="text-xs text-ink-500">{item.ward}</div>
+          <div className="text-xs text-ink-500">{item.district || item.ward}</div>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-700">
           <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 3l7 3v6c0 4.2-3 7.4-7 9-4-1.6-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -150,6 +147,8 @@ export default function ItemDetail() {
             ✅ This item has been returned
           </div>
         )}
+      </div>
+      </div>
       </div>
     </div>
   );

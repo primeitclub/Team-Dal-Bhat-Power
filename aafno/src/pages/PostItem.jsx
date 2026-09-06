@@ -2,17 +2,19 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { itemService } from "../services/items";
-import { CATEGORIES, WARDS, isDocumentCategory } from "../lib/constants";
+import { CATEGORIES, DISTRICTS, isDocumentCategory } from "../lib/constants";
+import { uploadItemPhoto } from "../utils/storage";
 
 export default function PostItem() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
 
   const [type, setType] = useState("lost");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
-  const [ward, setWard] = useState("");
+  const [district, setDistrict] = useState("");
   const [description, setDescription] = useState("");
+  const [documentName, setDocumentName] = useState("");
   const [documentId, setDocumentId] = useState("");
   const [issuedDate, setIssuedDate] = useState("");
   const [verificationQuestion, setVerificationQuestion] = useState("");
@@ -26,31 +28,30 @@ export default function PostItem() {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!user) return alert("Please log in to post an item.");
-    if (!title || !category || !ward) return alert("Fill required fields");
+    if (!title || !category || !district) return alert("Fill required fields");
     if (!isDoc && (!verificationQuestion || !verificationAnswer))
       return alert("Add a verification question and its answer.");
-    if (isDoc && (!documentId.trim() || !issuedDate))
-      return alert("Document ID and issue date are required for document listings.");
+    if (isDoc && !documentId.trim())
+      return alert("Document ID is required for document listings.");
     if (!contact) return alert("Add a contact number so the matched party can reach you.");
 
     setSubmitting(true);
     try {
       let photoURL = "";
       if (photo) {
-        const formData = new FormData();
-        formData.append("photo", photo);
-        const uploadResponse = await itemService.uploadPhoto(formData);
-        photoURL = uploadResponse.data.url;
+        photoURL = await uploadItemPhoto(photo);
       }
 
       const itemId = await itemService.create({
         type,
         title,
         category,
-        ward,
+        district,
+        ward: district,
         description,
+        documentName: isDoc ? documentName.trim() : "",
         documentId: isDoc ? documentId.trim() : "",
-        issuedDate: isDoc
+        issuedDate: isDoc && issuedDate
           ? `${issuedDate.slice(8, 10)}/${issuedDate.slice(5, 7)}/${issuedDate.slice(0, 4)}`
           : "",
         verificationQuestion: isDoc
@@ -60,7 +61,7 @@ export default function PostItem() {
         contact: contact.trim(),
         photoURL,
         postedBy: user.uid,
-        posterName: user.displayName || user.email,
+        posterName: profile?.username || profile?.displayName || user.displayName || user.email,
       });
 
       navigate(`/item/${itemId}`);
@@ -72,10 +73,10 @@ export default function PostItem() {
   }
 
   const fieldClass =
-    "w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600";
+    "form-input w-full px-4 py-3 text-sm";
 
   return (
-    <div className="mx-auto max-w-lg">
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-2xl font-extrabold tracking-tight text-ink-900">
         Post a {type === "lost" ? "lost" : "found"} item
       </h1>
@@ -83,7 +84,7 @@ export default function PostItem() {
         Report something you lost or found in your area.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form onSubmit={handleSubmit} className="surface-card mt-6 space-y-5 p-5 sm:p-7">
         {/* Type toggle */}
         <div className="flex gap-1 rounded-full bg-ink-100 p-1">
           {["lost", "found"].map((t) => (
@@ -137,18 +138,18 @@ export default function PostItem() {
           </select>
         </div>
 
-        {/* Ward */}
+        {/* District */}
         <div>
-          <label className="mb-1 block text-xs font-bold text-ink-700">Ward / Area *</label>
+          <label className="mb-1 block text-xs font-bold text-ink-700">District *</label>
           <select
-            value={ward}
-            onChange={(e) => setWard(e.target.value)}
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
             className={fieldClass}
             required
           >
-            <option value="">Select ward</option>
-            {WARDS.map((w) => (
-              <option key={w} value={w}>{w}</option>
+            <option value="">Select district</option>
+            {DISTRICTS.map((d) => (
+              <option key={d} value={d}>{d}</option>
             ))}
           </select>
         </div>
@@ -169,13 +170,16 @@ export default function PostItem() {
         {isDoc && (
           <>
             <div>
-              <label className="mb-1 block text-xs font-bold text-ink-700">Issue date *</label>
+              <label className="mb-1 block text-xs font-bold text-ink-700">Document Name *</label>
+              <input type="text" value={documentName} onChange={(e) => setDocumentName(e.target.value)} className={fieldClass} required />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-ink-700">Issue Date <span className="font-normal text-ink-400">(optional)</span></label>
               <input
                 type="date"
                 value={issuedDate}
                 onChange={(e) => setIssuedDate(e.target.value)}
                 className={fieldClass}
-                required
               />
             </div>
           </>
@@ -284,7 +288,7 @@ export default function PostItem() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-full bg-brand-700 py-3.5 text-sm font-bold text-white shadow-[0_6px_15px_rgba(98,70,234,0.22)] transition hover:bg-brand-800 disabled:opacity-50"
+          className="w-full rounded-xl bg-brand-700 py-3.5 text-sm font-bold text-white shadow-[0_6px_15px_rgba(40,106,166,0.18)] transition hover:bg-brand-800 disabled:opacity-50"
         >
           {submitting ? "Posting..." : "Submit post"}
         </button>

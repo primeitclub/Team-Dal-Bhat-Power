@@ -2,7 +2,6 @@ import { Routes, Route } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Navbar from "./component/Navbar";
 import Footer from "./component/Footer";
-import TabBar from "./component/TabBar";
 import Spinner from "./component/Spinner";
 import ProtectedRoute from "./component/ProtectedRoute";
 import Home from "./pages/Home";
@@ -28,7 +27,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-ink-50">
       <Navbar />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
+      <main className="app-main mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/search" element={<Home />} />
@@ -96,7 +95,6 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
         </Routes>
       </main>
-      <TabBar className="sm:hidden" />
       <Footer />
     </div>
   );

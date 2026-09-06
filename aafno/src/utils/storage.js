@@ -1,20 +1,24 @@
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { storage } from "../lib/firebase";
+const IMAGE_PREFIX = "aafno:item-image:";
 
-/**
- * Upload an item photo to Firebase Storage
- * @param {File} file - The image file to upload
- * @returns {Promise<string>} The download URL of the uploaded image
- */
-export async function uploadItemPhoto(file) {
-  if (!file) return "";
+export function uploadItemPhoto(file) {
+  if (!file) return Promise.resolve("");
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const key = `${IMAGE_PREFIX}${crypto.randomUUID?.() || `${Date.now()}-${file.name}`}`;
+      try {
+        localStorage.setItem(key, dataUrl);
+        resolve(dataUrl);
+      } catch (error) {
+        reject(new Error(`Could not save the image locally: ${error.message}`));
+      }
+    };
+    reader.onerror = () => reject(new Error("Could not read the selected image."));
+    reader.readAsDataURL(file);
+  });
+}
 
-  const timestamp = Date.now();
-  const filename = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-  const storageRef = ref(storage, `items/${filename}`);
-
-  await uploadBytes(storageRef, file);
-  const downloadURL = await getDownloadURL(storageRef);
-
-  return downloadURL;
+export function removeItemPhoto(key) {
+  if (key?.startsWith(IMAGE_PREFIX)) localStorage.removeItem(key);
 }

@@ -29,7 +29,7 @@ export default function TabBar({ className = "" }) {
             type="button"
             onClick={() => navigate(user ? "/post" : "/login")}
             aria-label="Post an item"
-            className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-brand-700 text-white shadow-[0_8px_18px_rgba(98,70,234,0.40)] ring-4 ring-ink-50 transition hover:bg-brand-800"
+            className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-brand-700 text-white shadow-[0_8px_18px_rgba(40,106,166,0.28)] ring-4 ring-ink-50 transition hover:bg-brand-800"
           >
             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>
           </button>

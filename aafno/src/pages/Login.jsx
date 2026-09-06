@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { login, loginWithGoogle, createPhoneVerifier, loginWithPhone } from "../services/auth";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -26,7 +26,10 @@ export default function Login() {
           await confirmation.confirm(code);
         }
       } else {
-        await login(email, password);
+        if (!identifier.trim()) {
+          throw new Error("Enter your email or username.");
+        }
+        await login(identifier.trim(), password);
       }
       navigate("/");
     } catch (err) {
@@ -51,10 +54,10 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl pt-6 sm:flex sm:gap-12 sm:items-center sm:pt-16">
+    <div className="mx-auto max-w-5xl pt-6 sm:flex sm:gap-16 sm:items-center sm:pt-12">
       {/* Brand hero — desktop left side */}
       <div className="hidden flex-1 text-center sm:block sm:text-left">
-        <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-[0_5px_12px_rgba(98,70,234,0.25)]">
+        <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-700 text-white shadow-[0_5px_12px_rgba(40,106,166,0.2)]">
           <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />
             <path d="M9.5 11l1.7 1.7 3.3-3.4" />
@@ -82,7 +85,7 @@ export default function Login() {
       </div>
 
       {/* Form side */}
-      <div className="w-full sm:w-[400px] sm:shrink-0">
+      <div className="surface-card w-full p-5 sm:w-[420px] sm:shrink-0 sm:p-8">
         <div className="text-center sm:text-left">
           <h1 className="text-3xl font-extrabold tracking-tight text-ink-900">Welcome back!</h1>
           <p className="mt-2 text-sm text-ink-500">Log in to post, verify and track your reunites.</p>
@@ -103,17 +106,17 @@ export default function Login() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {mode === "phone" ? <div>
             <label className="mb-1 block text-xs font-bold text-ink-700">Phone number</label>
-            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+977 98XXXXXXXX" required={!confirmation} className="w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800" />
-            {confirmation && <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Verification code" required className="mt-3 w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800" />}
+            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+977 98XXXXXXXX" required={!confirmation} className="form-input w-full px-4 py-3 text-sm text-ink-800" />
+            {confirmation && <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Verification code" required className="form-input mt-3 w-full px-4 py-3 text-sm text-ink-800" />}
             <div id="recaptcha-container" />
           </div> : <><div>
-            <label className="mb-1 block text-xs font-bold text-ink-700">Email</label>
+            <label className="mb-1 block text-xs font-bold text-ink-700">Email or Username</label>
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800"
-              placeholder="you@example.com"
+              type="text"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              className="form-input w-full px-4 py-3 text-sm text-ink-800"
+              placeholder="you@example.com or sujan123"
               required
             />
           </div>
@@ -123,7 +126,7 @@ export default function Login() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800"
+              className="form-input w-full px-4 py-3 text-sm text-ink-800"
               placeholder="••••••••"
               required
             />
@@ -131,7 +134,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-brand-700 py-3.5 text-sm font-bold text-white shadow-[0_6px_15px_rgba(98,70,234,0.22)] transition hover:bg-brand-800 disabled:opacity-50"
+            className="w-full rounded-xl bg-brand-700 py-3.5 text-sm font-bold text-white shadow-[0_6px_15px_rgba(40,106,166,0.18)] transition hover:bg-brand-800 disabled:opacity-50"
           >
             {loading ? "Checking..." : mode === "phone" && !confirmation ? "Send code" : "Log in"}
           </button>

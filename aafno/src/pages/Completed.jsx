@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { itemService } from "../services/items";
 import { getMyClaims } from "../services/claims";
+import { awardCompletionPoints } from "../services/rewards";
 import { Link } from "react-router-dom";
 import Button from "../component/Button";
 
@@ -13,13 +14,22 @@ export default function Completed() {
   useEffect(() => {
     const fetchCompleted = async () => {
       if (!user) return;
-      // Get items posted by user that are completed
-      const myItems = await itemService.getMyItems(user.uid);
-      const completedItems = myItems.filter((i) => i.status === "completed");
+      const [myItems, claims] = await Promise.all([
+        itemService.getMyItems(user.uid),
+        getMyClaims(user.uid),
+      ]);
+      const claimedItems = await Promise.all(claims.map((claim) => itemService.getById(claim.itemId)));
+      const completedItems = [...myItems, ...claimedItems.filter(Boolean)]
+        .filter((item, index, all) => item.status === "completed" && all.findIndex((entry) => entry.id === item.id) === index);
+      await Promise.all(completedItems.map((item) => {
+        const claim = claims.find((entry) => entry.itemId === item.id && entry.status === "verified");
+        const finderId = item.type === "lost" ? claim?.claimantId : item.postedBy;
+        return finderId === user.uid ? awardCompletionPoints(user.uid, item) : null;
+      }));
       setItems(completedItems);
       setLoading(false);
     };
-    fetchCompleted();
+    fetchCompleted().catch(() => setLoading(false));
   }, [user]);
 
   // Determine role for the most recent completed item (for messaging)
@@ -80,12 +90,12 @@ export default function Completed() {
                 to={`/item/${item.id}`}
                 className="flex items-center gap-3 rounded-xl border border-ink-200 bg-white p-3"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-base font-extrabold text-white">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-700 text-base font-extrabold text-white">
                   {(item.category ?? "?").charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-ink-900 truncate">{item.title}</p>
-                  <p className="text-xs text-ink-500">{item.ward} · returned</p>
+                  <p className="text-xs text-ink-500">{item.district || item.ward} · returned</p>
                 </div>
                 <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-700">
                   Completed
