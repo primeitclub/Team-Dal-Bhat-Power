@@ -9,7 +9,7 @@ import Button from "../component/Button";
 
 export default function ClaimItem() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [item, setItem] = useState(null);
   const [form, setForm] = useState({
@@ -69,11 +69,12 @@ export default function ClaimItem() {
       const claimId = await createClaim({
         itemId: id,
         claimantId: user.uid,
-        name: user.displayName || user.email || "Verified user",
+        name: profile?.username || user.displayName || user.email || "Verified user",
         contact: form.contact.trim(),
         detail: form.answer.trim(),
         status: "verified",
       });
+      sessionStorage.setItem(`aafno:verified:${id}`, "true");
 
       // Match confirmed: item moves to the waiting/handoff state, then show
       // the Verified Match page with shared contacts.
@@ -107,6 +108,9 @@ export default function ClaimItem() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {item.photoURL && (
+          <img src={item.photoURL} alt="Private listing" className="h-52 w-full rounded-2xl object-cover blur-xl" />
+        )}
         {/* Verification question — unified for all item types */}
         <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
@@ -122,7 +126,7 @@ export default function ClaimItem() {
             rows={3}
             value={form.answer}
             onChange={(e) => setForm({ ...form, answer: e.target.value })}
-            className="w-full rounded-2xl border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600"
+            className="form-input w-full rounded-xl px-4 py-3 text-sm"
             placeholder={isDoc
               ? "Enter the ID number from the document"
               : "A detail only the real owner would know…"}
@@ -136,7 +140,7 @@ export default function ClaimItem() {
             inputMode="tel"
             value={form.contact}
             onChange={(e) => setForm({ ...form, contact: e.target.value })}
-            className="w-full rounded-full border border-ink-300 bg-white px-4 py-3 text-sm text-ink-800 focus:outline-none focus:border-brand-600"
+            className="form-input w-full px-4 py-3 text-sm"
             placeholder="e.g. 98XXXXXXXX"
           />
           <p className="mt-1.5 text-xs text-ink-400">

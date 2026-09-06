@@ -90,7 +90,7 @@ export default function Completed() {
                 to={`/item/${item.id}`}
                 className="flex items-center gap-3 rounded-xl border border-ink-200 bg-white p-3"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-base font-extrabold text-white">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-700 text-base font-extrabold text-white">
                   {(item.category ?? "?").charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">

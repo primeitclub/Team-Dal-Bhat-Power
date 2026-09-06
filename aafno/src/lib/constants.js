@@ -19,6 +19,15 @@ export const DOCUMENT_CATEGORIES = new Set([
 
 export const isDocumentCategory = (c) => DOCUMENT_CATEGORIES.has(c);
 
+export function formatIssueDate(value) {
+  if (!value) return "";
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return `${value.slice(8)}/${value.slice(5, 7)}/${value.slice(0, 4)}`;
+  }
+  return value;
+}
+
 export const DISTRICTS = [
   "Achham", "Arghakhanchi", "Baglung", "Baitadi", "Bajhang", "Bajura",
   "Banke", "Bara", "Bardiya", "Bhaktapur", "Bhojpur", "Chitwan", "Dadeldhura",

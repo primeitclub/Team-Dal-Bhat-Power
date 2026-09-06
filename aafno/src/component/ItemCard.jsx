@@ -1,16 +1,17 @@
 import { Link } from "react-router-dom";
 import { StatusBadge, TypeBadge } from "./StatusBadge";
+import { formatIssueDate, isDocumentCategory } from "../lib/constants";
 
 // Category → gradient + icon, mirroring the g-bag / g-id / g-phone thumbnails in the design.
 const CATEGORY_STYLE = {
-  Documents: { gradient: "from-slate-700 to-slate-900", sensitive: true, icon: "📄" },
-  Electronics: { gradient: "from-blue-600 to-blue-900", icon: "📱" },
-  "Bags & Wallets": { gradient: "from-teal-500 to-teal-800", icon: "🎒" },
-  Keys: { gradient: "from-amber-600 to-amber-900", icon: "🔑" },
-  Jewelry: { gradient: "from-fuchsia-500 to-purple-800", icon: "💍" },
-  Clothing: { gradient: "from-slate-400 to-slate-700", icon: "🧥" },
-  Pets: { gradient: "from-orange-500 to-orange-800", icon: "🐾" },
-  Other: { gradient: "from-slate-500 to-slate-800", icon: "📦" },
+  Documents: { gradient: "from-[#314653] to-[#314653]", sensitive: true, icon: "📄" },
+  Electronics: { gradient: "from-[#2d6871] to-[#2d6871]", icon: "📱" },
+  "Bags & Wallets": { gradient: "from-[#287d75] to-[#287d75]", icon: "🎒" },
+  Keys: { gradient: "from-[#8a693b] to-[#8a693b]", icon: "🔑" },
+  Jewelry: { gradient: "from-[#536a72] to-[#536a72]", icon: "💍" },
+  Clothing: { gradient: "from-[#6f7c84] to-[#6f7c84]", icon: "🧥" },
+  Pets: { gradient: "from-[#8a694c] to-[#8a694c]", icon: "🐾" },
+  Other: { gradient: "from-[#52636c] to-[#52636c]", icon: "📦" },
 };
 
 function timeAgo(timestamp) {
@@ -31,11 +32,11 @@ export default function ItemCard({ item }) {
   return (
     <Link
       to={`/item/${item.id}`}
-      className="flex gap-3 rounded-xl border border-ink-200 bg-white p-3 shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-md)] transition"
+      className="group flex gap-3 rounded-2xl border border-ink-200 bg-white p-3 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-brand-100 hover:shadow-[var(--shadow-md)]"
     >
-      <div className={`relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br ${style.gradient} flex items-center justify-center text-2xl`}>
+      <div className={`relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br ${style.gradient} flex items-center justify-center text-2xl`}>
         {item.photoURL ? (
-          <img src={item.photoURL} alt={item.title} className="h-full w-full object-cover" />
+          <img src={item.photoURL} alt={item.title} className={`h-full w-full object-cover ${isDocumentCategory(item.category) ? "blur-md" : ""}`} />
         ) : (
           <span>{style.icon}</span>
         )}
@@ -51,7 +52,7 @@ export default function ItemCard({ item }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <span className="truncate text-[14.5px] font-bold text-ink-900">{item.title}</span>
+          <span className="truncate text-[14.5px] font-bold text-ink-900 group-hover:text-brand-700">{item.title}</span>
           <StatusBadge status={item.status} small />
         </div>
         <div className="mt-0.5 flex items-center gap-1 text-xs text-ink-500">
@@ -62,6 +63,11 @@ export default function ItemCard({ item }) {
           <TypeBadge type={item.type} small />
           <span>· {item.status === "completed" ? "reunited 🎉" : timeAgo(item.createdAt)}</span>
         </div>
+        {isDocumentCategory(item.category) && item.issuedDate && (
+          <div className="mt-1 text-xs font-semibold text-ink-600">
+            Issue Date: {formatIssueDate(item.issuedDate)}
+          </div>
+        )}
       </div>
     </Link>
   );

@@ -9,6 +9,7 @@ export default function Rewards() {
   const { user, profile } = useAuth();
   const [rewards, setRewards] = useState([]);
   const [buying, setBuying] = useState("");
+  const points = profile?.points || 0;
   useEffect(() => user ? subscribeToVouchers(user.uid, setRewards) : undefined, [user]);
   async function buy(partner) {
     if (!user || buying) return;
@@ -35,7 +36,7 @@ export default function Rewards() {
         <h2 className="text-sm font-extrabold uppercase tracking-wide text-ink-500">Buy a voucher</h2>
         <div className="mt-3 grid gap-2">
           {PARTNERS.map((partner) => (
-            <button key={partner.name} type="button" onClick={() => buy(partner)} disabled={Boolean(buying)} className="flex items-center justify-between rounded-xl border border-ink-200 bg-white px-4 py-3 text-left text-sm disabled:opacity-50">
+            <button key={partner.name} type="button" onClick={() => buy(partner)} disabled={Boolean(buying) || points < (partner.cost || 10)} className="flex items-center justify-between rounded-xl border border-ink-200 bg-white px-4 py-3 text-left text-sm transition hover:border-brand-200 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50">
               <span><span className="mr-2">{partner.emoji}</span><strong>{partner.name}</strong><span className="ml-2 text-ink-500">{partner.voucher}</span></span>
               <span className="font-bold text-brand-700">{partner.cost || 10} pts</span>
             </button>

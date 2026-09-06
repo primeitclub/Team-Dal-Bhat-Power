@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -90,6 +91,15 @@ export function subscribeToFinderOfMonth(callback) {
       current.confirmedReturns += 1;
       totals.set(event.uid, current);
     });
-    callback([...totals.values()].sort((a, b) => b.points - a.points).slice(0, 10));
+    getDocs(collection(db, "users")).then((users) => {
+      const profiles = new Map(users.docs.map((entry) => [entry.id, entry.data()]));
+      callback([...totals.values()]
+        .map((entry) => {
+          const profile = profiles.get(entry.uid) || {};
+          return { ...entry, displayName: profile.displayName, username: profile.username };
+        })
+        .sort((a, b) => b.points - a.points)
+        .slice(0, 10));
+    });
   });
 }

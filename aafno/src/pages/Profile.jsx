@@ -16,13 +16,13 @@ export default function Profile() {
         setClaimCount(claims.length);
       });
   }, [currentUser]);
-  const displayName = profile?.displayName ?? currentUser?.displayName ?? "Your account";
+  const displayName = profile?.username ?? profile?.displayName ?? currentUser?.displayName ?? "Your account";
   const confirmedReturns = profile?.confirmedReturns ?? 0;
 
   return (
     <div className="mx-auto max-w-lg px-4 py-6">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-lg font-extrabold text-white">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-700 text-lg font-extrabold text-white">
           {displayName.charAt(0).toUpperCase()}
         </div>
         <div>

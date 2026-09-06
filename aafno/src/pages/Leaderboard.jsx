@@ -18,14 +18,14 @@ export default function Leaderboard() {
             key={user.uid}
             className={`flex items-center gap-3 rounded-xl px-4 py-3 ${
               i === 0
-                ? "bg-gradient-to-r from-brand-700 to-brand-800 text-white shadow-[var(--shadow-md)]"
+                ? "bg-brand-700 text-white shadow-[var(--shadow-md)]"
                 : "border border-ink-200 bg-white"
             }`}
           >
             <span className={`w-7 text-center text-base font-extrabold ${i === 0 ? "text-white/80" : "text-ink-400"}`}>
               {MEDALS[i] ?? i + 1}
             </span>
-            <span className="flex-1 truncate text-sm font-bold">{user.displayName || user.uid}</span>
+            <span className="flex-1 truncate text-sm font-bold">{user.username || user.displayName || "Aafno user"}</span>
             <span className={`text-sm font-bold ${i === 0 ? "text-white" : "text-brand-700"}`}>
               {user.confirmedReturns || 0} returns
             </span>

@@ -21,11 +21,6 @@ export default function Home() {
     setItems(data.filter((item) => item.status !== "completed"));
     setLoading(false);
   }
-  if (documentNameFilter && isDocumentCategory(category)) {
-    const q = documentNameFilter.toLowerCase().trim();
-    result = result.filter((i) => `${i.documentName || ""} ${i.documentId || ""}`.toLowerCase().includes(q));
-  }
-
   useEffect(() => {
     fetchItems();
   }, [category]);
@@ -69,6 +64,13 @@ export default function Home() {
       });
     }
 
+    if (documentNameFilter && isDocumentCategory(category)) {
+      const query = documentNameFilter.toLowerCase().trim();
+      result = result.filter((i) =>
+        `${i.documentName || ""} ${i.documentId || ""}`.toLowerCase().includes(query)
+      );
+    }
+
     if (issueDateFilter && isDocumentCategory(category)) {
       const formattedDate = `${issueDateFilter.slice(8, 10)}/${issueDateFilter.slice(5, 7)}/${issueDateFilter.slice(0, 4)}`;
       result = result.filter((i) => {
@@ -88,11 +90,11 @@ export default function Home() {
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       {/* Hero — trust-first, matching the reference landing */}
-      <div className="flex flex-col items-center gap-8 pt-4 pb-10 sm:flex-row sm:items-center sm:pt-6 sm:pb-14">
+      <div className="relative flex flex-col items-center gap-8 overflow-hidden rounded-2xl border border-ink-200 bg-brand-50 px-6 py-8 sm:flex-row sm:items-center sm:px-10 sm:py-10">
         <div className="flex-1 text-center sm:text-left">
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink-900 sm:text-[40px]">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-ink-900 sm:text-[44px]">
             Lost something?<br />
             <span className="text-brand-700">Aafno reunites Nepal.</span>
           </h1>
@@ -124,14 +126,14 @@ export default function Home() {
       </div>
 
       {/* Search bar */}
-      <div className="mb-3 relative flex-1 sm:flex-none sm:w-full">
+      <div className="relative mb-3 flex-1 sm:w-full">
         <svg className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search by item name, description, category, or location…"
-          className="w-full rounded-full border border-ink-200 bg-white py-3 pl-10 pr-4 text-sm text-ink-800 shadow-[var(--shadow-soft)] placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+          className="form-input w-full rounded-xl py-3 pl-10 pr-4 text-sm shadow-[var(--shadow-soft)]"
         />
       </div>
 
@@ -145,7 +147,7 @@ export default function Home() {
             setCategory(nextCategory);
             if (!isDocumentCategory(nextCategory)) setIssueDateFilter("");
           }}
-          className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+          className="form-input rounded-xl px-4 py-3 text-sm shadow-[var(--shadow-soft)]"
         >
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
@@ -157,7 +159,7 @@ export default function Home() {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+          className="form-input rounded-xl px-4 py-3 text-sm shadow-[var(--shadow-soft)]"
         >
           <option value="">All types</option>
           <option value="lost">Lost</option>
@@ -168,7 +170,7 @@ export default function Home() {
         <select
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
-          className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+          className="form-input rounded-xl px-4 py-3 text-sm shadow-[var(--shadow-soft)]"
         >
           <option value="">All locations</option>
           {DISTRICTS.map((d) => (
@@ -177,16 +179,16 @@ export default function Home() {
         </select>
 
         {isDocumentCategory(category) && (
-          <input type="text" value={documentNameFilter} onChange={(e) => setDocumentNameFilter(e.target.value)} placeholder="Document name / ID" className="rounded-full border border-ink-200 bg-white px-4 py-3 text-sm text-ink-800" />
+          <input type="text" value={documentNameFilter} onChange={(e) => setDocumentNameFilter(e.target.value)} placeholder="Document name / ID" className="form-input rounded-xl px-4 py-3 text-sm text-ink-800" />
         )}
         {isDocumentCategory(category) && (
           <label className="text-xs font-semibold text-ink-500">
-            Issue date (DD/MM/YYYY)
+            Issue Date
             <input
               type="date"
               value={issueDateFilter}
               onChange={(e) => setIssueDateFilter(e.target.value)}
-              className="mt-1 block rounded-full border border-ink-200 bg-white px-4 py-3 text-sm font-normal text-ink-800 shadow-[var(--shadow-soft)] focus:outline-none focus:ring-2 focus:ring-brand-600/30"
+              className="form-input mt-1 block rounded-xl px-4 py-3 text-sm font-normal text-ink-800 shadow-[var(--shadow-soft)]"
               title="Filter by issue date"
             />
           </label>
